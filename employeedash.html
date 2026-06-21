@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Land Registration Employee Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --dark-bg: #0f1524;
+      --dark-secondary: #1a2038;
+      --dark-tertiary: #242d45;
+      --gold: #d4a84f;
+      --gold-light: #e8c76a;
+      --text: #ffffff;
+      --text-muted: #a0a8bc;
+      --border: rgba(255, 255, 255, 0.08);
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --blue: #3b82f6;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--dark-bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: transparent;
+      padding: 22px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-brand .logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-link {
+      color: #d1d5db;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      transition: .25s;
+    }
+
+    .nav-link:hover {
+      color: white;
+    }
+
+    .nav-link.active {
+      color: white;
+    }
+
+    .nav-dropdown {
+      position: relative;
+    }
+
+    .dropdown-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #d1d5db;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 120%;
+      left: 0;
+      min-width: 220px;
+      background: rgba(15, 23, 42, .98);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 14px;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: .25s;
+      z-index: 1000;
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 14px 18px;
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .dropdown-menu a:hover {
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .nav-dropdown:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a1506;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .user-role {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 120px 32px 32px;
+      background: linear-gradient(rgba(15, 21, 36, 0.5), rgba(15, 21, 36, 0.5)), url('images/image.png') center/cover no-repeat;
+      background-size: cover;
+      background-attachment: fixed;
+      background-blend-mode: multiply;
+    }
+
+    .dashboard-heading {
+      margin-bottom: 28px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 28px;
+    }
+
+    .dashboard-heading h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .dashboard-heading p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 18px;
+      max-width: 760px;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .status-row span {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .kpi-card {
+      background: rgba(44, 49, 67, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 28px;
+      padding: 24px;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+    }
+
+    .kpi-card strong {
+      font-size: 36px;
+      line-height: 1;
+      color: var(--text);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .kpi-card span {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .search-card,
+    .documents-card,
+    .notes-card,
+    .logs-card,
+    .detail-card,
+    .new-app-card {
+      background: rgba(44, 49, 67, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 28px;
+      padding: 24px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+    }
+
+    .search-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 2 1 260px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--dark-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .filter-select {
+      flex: 1 1 160px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--dark-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #1a1506;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-light);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* ─── APPLICATIONS TABLE ─── */
+    .applications-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 28px;
+      margin-bottom: 18px;
+      background: rgba(44, 49, 67, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+    }
+
+    .applications-table th,
+    .applications-table td {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .applications-table th {
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .applications-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .applications-table tbody tr:hover {
+      background: rgba(212, 168, 79, 0.06);
+    }
+
+    .table-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .table-actions button {
+      background: rgba(212, 168, 79, 0.12);
+      border: none;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .table-actions button:hover {
+      background: rgba(212, 168, 79, 0.2);
+    }
+
+    .status-badge {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: capitalize;
+      display: inline-block;
+    }
+
+    .status-badge.submitted {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--blue);
+    }
+
+    .status-badge.pre_checked {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--blue);
+    }
+
+    .status-badge.survey_required {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--yellow);
+    }
+
+    .status-badge.surveyed {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--yellow);
+    }
+
+    .status-badge.legal_review {
+      background: rgba(212, 168, 79, 0.18);
+      color: var(--gold);
+    }
+
+    .status-badge.approved {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+    }
+
+    .status-badge.certificate_issued {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+    }
+
+    .status-badge.closed {
+      background: rgba(160, 168, 188, 0.15);
+      color: var(--text-muted);
+    }
+
+    .status-badge.rejected {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+    }
+
+    .status-badge.on_hold {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--yellow);
+    }
+
+    .status-badge.missing_documents {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+    }
+
+    .status-badge.under_objection {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+    }
+
+    /* ─── PAGINATION ─── */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .pagination {
+      display: flex;
+      gap: 8px;
+    }
+
+    .page-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .page-btn.active {
+      background: var(--gold);
+      color: #1a1506;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* ─── SECTION GRID ─── */
+    .section-grid-two {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .three-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      width: fit-content;
+      padding: 10px 15px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    .section-action {
+      font-size: 12px;
+      color: var(--gold);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .section-action:hover {
+      color: var(--gold-light);
+    }
+
+    /* ─── WORKFLOW STEPPER ─── */
+    .workflow-stepper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .step-pill {
+      flex: 1 1 100px;
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .step-pill.done {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--green);
+    }
+
+    .step-pill.current {
+      background: rgba(212, 168, 79, 0.18);
+      border-color: rgba(212, 168, 79, 0.4);
+      color: var(--gold);
+    }
+
+    .workflow-progress {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .workflow-progress-bar {
+      height: 100%;
+      width: 55%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    }
+
+    .transition-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ─── DOCUMENTS / NOTES / LOGS LISTS ─── */
+    .document-list,
+    .log-list {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .document-list th,
+    .document-list td,
+    .log-list td {
+      padding: 14px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .document-list th {
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .document-list tr:last-child td,
+    .log-list tr:last-child td {
+      border-bottom: none;
+    }
+
+    .verify-badge {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .verify-badge.verified {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+    }
+
+    .verify-badge.pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--yellow);
+    }
+
+    .verify-badge.rejected {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+    }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--dark-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .note-item {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .note-item strong {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .log-list td:first-child {
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--dark-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .idempotency-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 1180px) {
+
+      .kpi-grid,
+      .section-grid-two,
+      .three-cards,
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .container {
+        flex-direction: column;
+        height: auto;
+      }
+
+      html,
+      body {
+        overflow: auto;
+      }
+    }
+
+    .verify-badge.not-available {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+
+    .verify-badge {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .verify-badge.verified {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+    }
+
+    .verify-badge.pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+    }
+
+    .verify-badge.not-available {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 168, 79, 0.3);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 168, 79, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="main-content">
+      <header class="header">
+        <div class="header-left">
+          <div class="nav-brand">
+            <img src="images/image2.png" alt="logo" class="logo">
+            <div class="brand-text">
+              <h1>State of Palestine</h1>
+              <p>Ministry of Land &amp; Settlement</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-nav">
+          <a href="employee-dashboard.html" class="nav-link active">Dashboard</a>
+          <a href="applications-list.html" class="nav-link">Applications</a>
+                    <a href="index.html" class="nav-link active">Logout</a>
+
+        </div>
+
+        <div class="header-right">
+          <div class="user-avatar" id="userAvatar">--</div>
+          <div class="user-info">
+            <div class="user-name" id="userName">Loading...</div>
+            <div class="user-role" id="userRole">Registrar / Employee</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="dashboard-heading">
+          <h1>Land Application Management — Employee Console</h1>
+          <p>"Review, transition, and manage citizen land registration applications across the full registration
+            workflow."</p>
+          <div class="status-row">
+            <span id="employeeStatus">Registrar Account ✓ Verified</span>
+            <span id="employeeId">Employee ID: Loading...</span>
+            <span id="lastLogin">Last Login: Loading...</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><strong id="kpiTotal">0</strong><span>Total Applications</span></div>
+          <div class="kpi-card"><strong id="kpiPreCheck">0</strong><span>Awaiting Pre-check</span></div>
+          <div class="kpi-card"><strong id="kpiSurvey">0</strong><span>Survey Required</span></div>
+          <div class="kpi-card"><strong id="kpiLegalReview">0</strong><span>Legal Review</span></div>
+          <div class="kpi-card"><strong id="kpiObjection">0</strong><span>Under Objection</span></div>
+        </div>
+
+
+
+        <table class="applications-table">
+          <thead>
+            <tr>
+              <th>Application ID</th>
+              <th>Owner</th>
+              <th>Parcel No.</th>
+              <th>Type</th>
+              <th>State</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tbody id="applicationsBody"></tbody>
+          </tbody>
+        </table>
+        <div class="section-header" style="padding: 16px 20px;">
+          <h2 class="section-title"></h2>
+          <button class="btn-primary" onclick="window.location.href='pendingapplication.html'">
+            show all
+          </button>
+        </div>
+        <div class="search-card" style="margin-bottom:24px;">
+
+
+
+
+
+
+
+          <div class="three-cards">
+            <div class="documents-card">
+              <div class="section-header">
+                <h2 class="section-title">Attached Documents</h2>
+              </div>
+
+              <input id="docSearchInput" class="search-input" type="text" placeholder="Search documents..."
+                style="width: 100%; margin-bottom: 14px;" onkeydown="if(event.key === 'Enter') checkDocumentStatus()">
+
+              <table class="document-list">
+                <thead>
+                  <tr>
+                    <th>Document</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Ownership Deed</td>
+                    <td><span class="verify-badge pending" id="ownershipDeedBadge">Pending</span></td>
+                  </tr>
+                  <tr>
+                    <td>Survey Report</td>
+                    <td><span class="verify-badge pending" id="surveyReportBadge">Pending</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="notes-card">
+              <div class="section-header">
+                <h2 class="section-title">Application Comments</h2>
+              </div>
+              <div style="display:flex; gap:10px; margin-bottom:15px;">
+                <input type="text" id="applicationSearch" placeholder="Enter Application Number" class="search-input"
+                  onkeydown="if(event.key === 'Enter') searchComments()" />
+                <button class="btn-primary" onclick="searchComments()">
+                  Search
+                </button>
+              </div>
+              <div id="commentsContainer">
+                <p>No application selected.</p>
+              </div>
+            </div>
+
+            <div class="new-app-card">
+              <div class="section-header">
+                <h2 class="section-title">Certificate Search</h2>
+                <span class="section-action" onclick="searchCertificate()">Find</span>
+              </div>
+
+              <div class="field-grid" style="grid-template-columns:1fr auto;">
+                <div class="field-group">
+                  <label>Certificate / Application Number</label>
+                  <input type="text" id="certSearchInput" placeholder="Enter application number">
+                </div>
+              </div>
+
+              <div class="certificate-result" id="certificateResult" style="display:none;"></div>
+            </div>
+
+
+
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const API_BASE = "http://127.0.0.1:8000";
+        console.log("loadApplication started");
+        const MAIN_FLOW = [
+          "submitted", "pre_checked", "survey_required", "surveyed",
+          "legal_review", "approved", "certificate_issued", "closed"
+        ];
+        async function loadEmployee() {
+          const employeeId = localStorage.getItem("employee_id"); // ← مفتاح صحيح
+
+          if (!employeeId) {
+            window.location.href = "index.html";
+            return;
+          }
+
+          try {
+            const response = await fetch(`${API_BASE}/employee/${employeeId}`); // ← endpoint صحيح
+
+            if (!response.ok) {
+              throw new Error("Failed to load employee");
+            }
+
+            const user = await response.json();
+            console.log(user);
+            const fullName = `${user.first_name} ${user.last_name}`;
+
+            document.getElementById("userName").innerText = fullName;
+
+            const initials =
+              user.first_name.charAt(0).toUpperCase() +
+              user.last_name.charAt(0).toUpperCase();
+
+            document.getElementById("userAvatar").innerText = initials;
+
+            document.getElementById("employeeId").textContent =
+              `Employee ID: ${user.employee_number || "N/A"}`; // ← الحقل اسمه employee_number حسب بيانات الموظف يلي عطيتيني ياها
+
+            const lastLogin = localStorage.getItem("last_login");
+            document.getElementById("lastLogin").textContent =
+              lastLogin ? `Last Login: ${lastLogin}` : "First Login";
+
+            localStorage.setItem("last_login", new Date().toLocaleString());
+
+          } catch (error) {
+            console.error("Error loading employee:", error);
+          }
+        }
+
+        loadEmployee();
+        async function loadApplications() {
+
+          try {
+
+            const response = await fetch(`${API_BASE}/applications/?page_size=500`);
+            const data = await response.json();
+            const applications = data.results || [];   // ← FIX
+
+            const tbody = document.getElementById("applicationsBody");
+            tbody.innerHTML = "";
+
+            applications.forEach(app => {
+              tbody.innerHTML += `
+            <tr>
+                <td>${app.id}</td>
+                <td>${app.owner}</td>
+                <td>${app.parcel_no}</td>
+                <td>${app.type}</td>
+                <td><span class="status-badge ${app.state}">${app.state.replace(/_/g, ' ')}</span></td>
+                <td>
+                    <div class="table-actions">
+                        <button onclick="viewApplication('${app.id}')">
+                            👁 View
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+            });
+
+            const counts = {
+              total: applications.length,
+              pre_checked: 0,
+              survey_required: 0,
+              legal_review: 0,
+              under_objection: 0
+            };
+
+            applications.forEach(app => {
+              if (counts.hasOwnProperty(app.state)) {
+                counts[app.state]++;
+              }
+            });
+
+            document.getElementById("kpiTotal").textContent = counts.total;
+            document.getElementById("kpiPreCheck").textContent = counts.pre_checked;
+            document.getElementById("kpiSurvey").textContent = counts.survey_required;
+            document.getElementById("kpiLegalReview").textContent = counts.legal_review;
+            document.getElementById("kpiObjection").textContent = counts.under_objection;
+
+          } catch (error) {
+            console.error("Failed to load applications:", error);
+          }
+        }
+
+        async function searchComments() {
+          const input = document.getElementById("applicationSearch");
+          const applicationId = input.value.trim();
+          const container = document.getElementById("commentsContainer");
+
+          if (!applicationId) {
+            container.innerHTML = "<p>Please enter an application number.</p>";
+            return;
+          }
+
+          container.innerHTML = "<p>Loading comments…</p>";
+
+          try {
+            const response = await fetch(`${API_BASE}/applications/${applicationId}`);
+
+            if (!response.ok) {
+              if (response.status === 404) {
+                container.innerHTML = "<p>No application found with that ID.</p>";
+              } else if (response.status === 400) {
+                container.innerHTML = "<p>Invalid application ID format.</p>";
+              } else {
+                container.innerHTML = "<p>Something went wrong while fetching this application.</p>";
+              }
+              return;
+            }
+
+            const app = await response.json();
+            renderComments(app);
+
+          } catch (err) {
+            console.error("Error fetching application:", err);
+            container.innerHTML = "<p>Could not connect to the server. Please try again.</p>";
+          }
+        }
+
+        function renderComments(app) {
+          const container = document.getElementById("commentsContainer");
+          const notes = app.internal_notes || [];
+
+          if (notes.length === 0) {
+            container.innerHTML = "<p>No comments have been added to this application yet.</p>";
+            return;
+          }
+
+          container.innerHTML = "";
+
+          // newest first
+          [...notes].reverse().forEach(note => {
+            const date = note.created_at
+              ? new Date(note.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+              : "";
+
+            const div = document.createElement("div");
+            div.className = "note-item";
+            div.innerHTML = `<strong>${note.registrar_label || "Registrar"}</strong> — ${date}<br>${note.text}`;
+            container.appendChild(div);
+          });
+        }
+        function viewApplication(id) {
+          window.location.href = `document.html?id=${id}`;
+        }
+
+        function viewDocuments(id) {
+          window.location.href = `documents.html?id=${id}`;
+        }
+
+        async function checkDocumentStatus() {
+          const input = document.getElementById("docSearchInput");
+          const applicationId = input.value.trim();
+
+          if (!applicationId) return;
+
+          try {
+            const response = await fetch(`${API_BASE}/applications/${applicationId}`);
+
+            if (!response.ok) {
+              console.error("Application not found or invalid ID:", response.status);
+              setSurveyBadge("not_available");
+              setBadge("ownershipDeedBadge", false);
+              return;
+            }
+
+            const app = await response.json();
+
+            const currentIndex = MAIN_FLOW.indexOf(app.status);
+            const surveyRequiredIndex = MAIN_FLOW.indexOf("survey_required");
+
+            let surveyState;
+            if (currentIndex === -1 || currentIndex < surveyRequiredIndex) {
+              surveyState = "not_available";   // before survey_required
+            } else if (currentIndex === surveyRequiredIndex) {
+              surveyState = "pending";         // exactly at survey_required
+            } else {
+              surveyState = "verified";        // after survey_required
+            }
+            setSurveyBadge(surveyState);
+
+            // ---- Ownership Deed: unchanged, based on its own verification_status ----
+            const documents = app.documents || [];
+            const ownershipDoc = documents.find(d =>
+              (d.doc_type || "").toLowerCase().includes("ownership")
+            );
+            const ownershipVerified = ownershipDoc?.verification_status === "verified";
+            setBadge("ownershipDeedBadge", ownershipVerified);
+
+          } catch (err) {
+            console.error("Error fetching application:", err);
+            setSurveyBadge("not_available");
+            setBadge("ownershipDeedBadge", false);
+          }
+        }
+        async function searchCertificate() {
+          const input = document.getElementById("certSearchInput");
+          const resultBox = document.getElementById("certificateResult");
+          const query = input.value.trim();
+
+          if (!query) {
+            resultBox.style.display = "block";
+            resultBox.innerHTML = `<span style="color:var(--red);">Please enter an application number.</span>`;
+            return;
+          }
+
+          resultBox.style.display = "block";
+          resultBox.innerHTML = `<span style="color:var(--text-muted);">Searching…</span>`;
+
+          try {
+            const res = await fetch(`http://127.0.0.1:8000/applications/${query}`);
+            if (!res.ok) {
+              resultBox.innerHTML = `<span style="color:var(--red);">No application found with this number.</span>`;
+              return;
+            }
+
+            const app = await res.json();
+            console.log("Application data:", app); // مؤقت — نشوف شكل البيانات الفعلي
+
+            if (app.status !== "certificate_issued") {
+              resultBox.innerHTML = `
+            <strong>Application #${app.application_id || app._id}</strong><br>
+            Applicant: ${app.applicant?.first_name || ""} ${app.applicant?.last_name || ""}<br>
+            Status: ${app.status}<br>
+            <span style="color:var(--yellow);">No certificate has been issued yet for this application.</span>
+          `;
+              return;
+            }
+
+            const cert = app.certificate || {};
+            const issueDate = cert.issued_at
+              ? new Date(cert.issued_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+              : "—";
+
+            resultBox.innerHTML = `
+          <strong>Certificate #${cert.reference || app.application_id || app._id}</strong><br>
+          Applicant: ${app.applicant?.first_name || ""} ${app.applicant?.last_name || ""}<br>
+          Status: Issued<br>
+          Issue Date: ${issueDate}
+        `;
+
+          } catch (err) {
+            console.error(err);
+            resultBox.innerHTML = `<span style="color:var(--red);">Could not search for certificate. Please try again.</span>`;
+          }
+        }
+        function setSurveyBadge(state) {
+          const badge = document.getElementById("surveyReportBadge");
+          if (!badge) return;
+
+          if (state === "verified") {
+            badge.textContent = "Verified";
+            badge.className = "verify-badge verified";
+          } else if (state === "pending") {
+            badge.textContent = "Pending";
+            badge.className = "verify-badge pending";
+          } else {
+            badge.textContent = "Not Available";
+            badge.className = "verify-badge not-available";
+          }
+        }
+
+        function setBadge(elementId, isVerified) {
+          const badge = document.getElementById(elementId);
+          if (!badge) return;
+
+          if (isVerified) {
+            badge.textContent = "Verified";
+            badge.className = "verify-badge verified";
+          } else {
+            badge.textContent = "Pending";
+            badge.className = "verify-badge pending";
+          }
+        }
+        window.onload = loadApplications;
+
+
+      </script>
+</body>
+
+</html>

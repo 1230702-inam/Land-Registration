@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Documents — Citizen Portal</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --dark-bg: #0f1524;
+      --dark-secondary: #1a2038;
+      --dark-tertiary: #242d45;
+      --gold: #d4a84f;
+      --gold-light: #e8c76a;
+      --text: #ffffff;
+      --text-muted: #a0a8bc;
+      --border: rgba(255, 255, 255, 0.08);
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --blue: #3b82f6;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--dark-bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .container { display: flex; height: 100vh; width: 100%; }
+    .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+    .header {
+      position: absolute; top: 0; left: 0; width: 100%;
+      background: transparent; padding: 22px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 32px; z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; flex: 1; }
+    .nav-brand { display: flex; align-items: center; gap: 14px; }
+    .nav-brand .logo { width: 56px; height: 56px; object-fit: contain; }
+    .brand-text h1 { margin: 0; font-size: 16px; color: #fff; font-weight: 600; letter-spacing: 0.2px; }
+    .brand-text p { margin: 2px 0 0; color: rgba(255, 255, 255, 0.78); font-size: 12px; }
+    .header-nav { display: flex; align-items: center; gap: 28px; }
+    .nav-link { color: #d1d5db; text-decoration: none; font-size: 15px; font-weight: 600; transition: .25s; }
+    .nav-link:hover, .nav-link.active { color: white; }
+    .header-right { display: flex; align-items: center; gap: 24px; }
+    .user-avatar {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: #1a1506; font-weight: 600; font-size: 14px;
+    }
+    .user-info { display: flex; flex-direction: column; gap: 2px; }
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .user-role { font-size: 11px; color: var(--text-muted); }
+
+    .content {
+      flex: 1; overflow-y: auto; padding: 120px 32px 32px;
+      background: linear-gradient(rgba(15, 21, 36, 0.5), rgba(15, 21, 36, 0.5)), url('images/image.png') center/cover no-repeat;
+      background-size: cover; background-attachment: fixed; background-blend-mode: multiply;
+    }
+    .content-inner { max-width: 1280px; margin: 0 auto; width: 100%; }
+
+    .breadcrumb { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+    .breadcrumb a { color: var(--text-muted); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--gold); }
+    .breadcrumb span.sep { margin: 0 6px; }
+    .breadcrumb span.current { color: var(--text); }
+
+    .page-heading {
+      margin-bottom: 24px; background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border); border-radius: 20px; padding: 26px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    .page-heading h1 { font-size: 24px; margin-bottom: 6px; }
+    .page-heading p { font-size: 13px; color: var(--text-muted); }
+
+    .status-pill-lg {
+      padding: 10px 18px; border-radius: 14px; font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+
+    .card {
+      background: rgba(44, 49, 67, 0.78); border: 1px solid var(--border); border-radius: 28px;
+      padding: 26px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35); margin-bottom: 24px;
+    }
+
+    .search-card { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+    .search-row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1 1 320px; padding: 14px 18px; border-radius: 14px;
+      background: var(--dark-tertiary); border: 1px solid var(--border);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .btn-primary {
+      background: var(--gold); color: #1a1506; border: none; border-radius: 14px;
+      padding: 14px 22px; font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: background 0.2s; white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--gold-light); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px; padding: 14px 22px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background 0.2s; white-space: nowrap;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .result-count { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ─── TABLE ─── */
+    .table-card { padding: 0; overflow: hidden; }
+    .applications-table { width: 100%; border-collapse: collapse; }
+    .applications-table th, .applications-table td {
+      padding: 16px 22px; border-bottom: 1px solid var(--border);
+      color: var(--text); font-size: 13px; text-align: left;
+    }
+    .applications-table th {
+      color: var(--text-muted); text-transform: uppercase; font-size: 11px;
+      letter-spacing: 0.08em; background: rgba(255, 255, 255, 0.02);
+    }
+    .applications-table tr:last-child td { border-bottom: none; }
+    .applications-table tbody tr:hover { background: rgba(212, 168, 79, 0.06); }
+
+    .status-badge { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; display: inline-block; text-transform: capitalize; }
+    .status-badge.submitted, .status-badge.pre_checked { background: rgba(59, 130, 246, 0.15); color: var(--blue); }
+    .status-badge.survey_required, .status-badge.surveyed { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
+    .status-badge.legal_review { background: rgba(212, 168, 79, 0.18); color: var(--gold); }
+    .status-badge.approved, .status-badge.certificate_issued { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .status-badge.closed { background: rgba(160, 168, 188, 0.15); color: var(--text-muted); }
+    .status-badge.on_hold { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
+    .status-badge.rejected, .status-badge.under_objection, .status-badge.missing_documents { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+    .table-actions button {
+      background: rgba(212, 168, 79, 0.12); border: none; color: var(--text);
+      border-radius: 10px; padding: 9px 13px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: background 0.2s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .table-actions button:hover { background: rgba(212, 168, 79, 0.2); }
+
+    .empty-state { padding: 60px 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+    /* ─── PAGINATION ─── */
+    .pagination-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; margin-top: 18px; color: var(--text-muted); font-size: 12.5px;
+    }
+    .pagination { display: flex; align-items: center; gap: 12px; }
+    .page-btn {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 9px 16px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .page-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+    .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .page-info { font-weight: 600; color: var(--text); }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(8, 11, 20, 0.7); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+      background: rgba(30, 35, 54, 0.97); border: 1px solid var(--border);
+      border-radius: 24px; padding: 28px; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5);
+    }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; gap: 12px; }
+    .modal-header h3 { font-size: 18px; font-weight: 700; }
+    .modal-header p { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+    .modal-close { background: rgba(255, 255, 255, 0.06); border: none; color: var(--text); width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 14px; flex-shrink: 0; }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .detail-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-top: 1px dashed rgba(255, 255, 255, 0.1); font-size: 13px;
+    }
+    .detail-row:first-child { border-top: none; }
+    .detail-row .label { color: var(--text-muted); }
+    .detail-row .value { font-weight: 600; text-align: right; }
+
+    .detail-section-title {
+      font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.06em; margin: 22px 0 10px;
+    }
+
+    .reason-box {
+      background: var(--dark-tertiary); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; margin-top: 4px;
+    }
+    .reason-box .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .reason-box .value { font-size: 13.5px; font-weight: 600; }
+
+    .modal-map { width: 100%; height: 200px; border-radius: 14px; overflow: hidden; margin-top: 10px; }
+    .modal-map-empty {
+      height: 140px; border-radius: 14px; border: 1px dashed rgba(255, 255, 255, 0.18);
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 12px; margin-top: 10px;
+    }
+
+    .doc-row-modal { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px dashed rgba(255, 255, 255, 0.12); }
+    .doc-row-modal:first-child { border-top: none; }
+    .doc-icon-modal { width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .doc-thumb-modal { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; cursor: pointer; flex-shrink: 0; background: rgba(255,255,255,0.06); transition: transform 0.15s; }
+    .doc-thumb-modal:hover { transform: scale(1.05); }
+    .doc-name-modal { font-size: 13px; font-weight: 600; color: var(--text); }
+    .doc-status-row-modal { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 11.5px; }
+    .verify-badge { padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .verify-badge.verified { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .verify-badge.pending { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
+    .verify-badge.rejected { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+    .history-item { font-size: 12.5px; color: var(--text-muted); padding: 10px 0; border-top: 1px dashed rgba(255, 255, 255, 0.1); }
+    .history-item:first-child { border-top: none; }
+    .history-item strong { color: var(--gold); text-transform: capitalize; }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 168, 79, 0.3); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 168, 79, 0.5); }
+
+    @media (max-width: 720px) {
+      .header { flex-direction: column; align-items: stretch; position: relative; }
+      .container { flex-direction: column; height: auto; }
+      html, body { overflow: auto; }
+      .content { padding-top: 32px; }
+    }
+    .workflow-stepper {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px;
+    }
+    .step-pill {
+      flex: 1 1 90px; text-align: center; padding: 9px 6px; border-radius: 10px;
+      font-size: 10.5px; font-weight: 700; background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border); color: var(--text-muted);
+      opacity: 0.5; transition: opacity .2s, background .2s, color .2s, border-color .2s;
+      text-transform: capitalize;
+    }
+    .step-pill.done { opacity: 1; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.3); color: var(--green); }
+    .step-pill.active { opacity: 1; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-color: transparent; color: #1a1506; font-weight: 800; }
+    .step-pill.upcoming { opacity: 0.4; }
+    .step-alt-note {
+      font-size: 11.5px; color: var(--text-muted); margin-top: 8px;
+      padding: 10px 12px; background: rgba(255, 255, 255, 0.03); border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="main-content">
+      <header class="header">
+        <div class="header-left">
+          <div class="nav-brand">
+            <img src="images/image2.png" alt="logo" class="logo">
+            <div class="brand-text">
+              <h1>State of Palestine</h1>
+              <p>Ministry of Land &amp; Settlement</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-nav">
+          <a href="dashboard.html" class="nav-link">Dashboard</a>
+          <a href="citizendouc.html" class="nav-link active">My Documents</a>
+        </div>
+
+        <div class="header-right">
+          <div class="user-avatar" id="userAvatar">--</div>
+          <div class="user-info">
+            <div class="user-name" id="userName">Loading...</div>
+            <div class="user-role">Citizen</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="content-inner">
+
+          <div class="breadcrumb">
+            <a href="dashboard.html">Dashboard</a>
+            <span class="sep">/</span>
+            <span class="current">My Documents</span>
+          </div>
+
+          <div class="page-heading">
+            <div>
+              <h1>My Applications</h1>
+              <p>Search and review all your land registration applications.</p>
+            </div>
+            <span class="status-pill-lg status-badge submitted" id="totalPill">0 Applications</span>
+          </div>
+
+          <div class="search-card">
+            <div class="search-row">
+              <input id="searchInput" class="search-input" type="text"
+                placeholder="Search by Application ID, Parcel Number, or Application Type...">
+          
+            </div>
+            <div id="resultCount" class="result-count"></div>
+          </div>
+
+          <div class="card table-card">
+            <table class="applications-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Application Type</th>
+                  <th>Parcel Number</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState" style="display:none;">No applications found.</div>
+          </div>
+
+          <div class="pagination-bar">
+            <span id="paginationSummary">Showing 0–0 of 0 applications</span>
+            <div class="pagination">
+              <button class="page-btn" id="prevBtn">&lt; Previous</button>
+              <span class="page-info" id="pageInfo">Page 1 of 1</span>
+              <button class="page-btn" id="nextBtn">Next &gt;</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Application Details -->
+  <div class="modal-overlay" id="modalAppDetails">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Application Details</h3>
+          <p id="detailAppId">—</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('modalAppDetails')">✕</button>
+      </div>
+
+      <div id="detailStatusRow"></div>
+
+      <div class="detail-section-title">Workflow Progress</div>
+      <div id="detailStepperWrap"></div>
+
+      <div class="detail-section-title">Applicant Information</div>
+      <div id="detailApplicantBlock"></div>
+
+      <div class="detail-section-title">Application Information</div>
+      <div id="detailAppInfoBlock"></div>
+
+      <div class="detail-section-title">Parcel Information</div>
+      <div id="detailParcelBlock"></div>
+      <div id="detailMapWrap"></div>
+
+      <div class="detail-section-title">Documents</div>
+      <div id="detailDocsBlock"></div>
+
+      <div class="detail-section-title">Status History</div>
+      <div id="detailHistoryBlock"></div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modalAppDetails')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Image Preview -->
+  <div class="modal-overlay" id="modalImagePreview" style="z-index:1100;">
+    <div style="position:relative; max-width:90vw; max-height:90vh;">
+      <button onclick="closeModal('modalImagePreview')" style="position:absolute; top:-14px; right:-14px; background:rgba(255,255,255,0.1); border:none; color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px; z-index:10;">✕</button>
+      <img id="imagePreviewImg" src="" style="max-width:90vw; max-height:90vh; border-radius:14px; box-shadow:0 40px 90px rgba(0,0,0,0.6);">
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    const LABELS = {
+      submitted: "Submitted", pre_checked: "Pre-Checked", survey_required: "Survey Required",
+      surveyed: "Surveyed", legal_review: "Legal Review", approved: "Approved",
+      certificate_issued: "Certificate Issued", closed: "Closed", rejected: "Rejected",
+      on_hold: "On Hold", missing_documents: "Missing Documents", under_objection: "Under Objection"
+    };
+
+    let myApplications = [];
+    let currentPage = 1;
+    const pageSize = 6;
+    let detailMapInstance = null;
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    document.querySelectorAll(".modal-overlay").forEach(ov => {
+      ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
+    });
+
+    async function loadCitizen() {
+      const userId = localStorage.getItem("user_id");
+      if (!userId) {
+        window.location.href = "index.html";
+        return null;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/user/${userId}`);
+        if (!res.ok) throw new Error("Failed to load user");
+        const user = await res.json();
+
+        document.getElementById("userName").textContent = `${user.first_name} ${user.last_name}`;
+        document.getElementById("userAvatar").textContent =
+          (user.first_name?.[0] || "").toUpperCase() + (user.last_name?.[0] || "").toUpperCase();
+
+        return user;
+      } catch (err) {
+        console.error("Error loading citizen:", err);
+        return null;
+      }
+    }
+
+  async function loadApplications() {
+  const citizen = await loadCitizen();
+console.log("CITIZEN OBJECT:", citizen);
+console.log("FULL NAME:", `${citizen.first_name} ${citizen.last_name}`.trim());
+
+  if (!citizen) {
+    document.getElementById("tableBody").innerHTML = "";
+    document.getElementById("emptyState").style.display = "block";
+    document.getElementById("emptyState").textContent = "Could not identify your account.";
+    return;
+  }
+
+  const fullName = `${citizen.first_name} ${citizen.last_name}`.trim();
+
+  try {
+    const res = await fetch(`${API_BASE}/applications/`);
+    if (!res.ok) throw new Error("Failed to load applications");
+
+    const data = await res.json();
+    const allApps = data.results;   // ← FIX: unwrap the new response shape
+
+    const myAppsShort = allApps.filter(app => app.owner === fullName);
+
+    const fullDetails = await Promise.all(
+      myAppsShort.map(app =>
+        fetch(`${API_BASE}/applications/${app.id}`).then(r => r.ok ? r.json() : null)
+      )
+    );
+
+    myApplications = fullDetails.filter(Boolean);
+
+    currentPage = 1;
+    render();
+  } catch (err) {
+    console.error("Failed to load applications:", err);
+    document.getElementById("tableBody").innerHTML = "";
+    document.getElementById("emptyState").style.display = "block";
+    document.getElementById("emptyState").textContent = "Could not load your applications from the server.";
+  }
+}
+    const MAIN_FLOW = [
+      "submitted", "pre_checked", "survey_required", "surveyed",
+      "legal_review", "approved", "certificate_issued", "closed"
+    ];
+
+    function renderDetailStepper(status) {
+      const wrap = document.getElementById("detailStepperWrap");
+      const currentIndex = MAIN_FLOW.indexOf(status);
+
+      if (currentIndex === -1) {
+        // حالة بديلة: rejected / on_hold / missing_documents / under_objection
+        wrap.innerHTML = `
+          <div class="workflow-stepper">
+            ${MAIN_FLOW.map(s => `<div class="step-pill upcoming">${s.replace(/_/g, " ")}</div>`).join("")}
+          </div>
+          <div class="step-alt-note">This application is currently in a special state: <strong style="color:var(--text); text-transform:capitalize;">${LABELS[status] || status}</strong></div>
+        `;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <div class="workflow-stepper">
+          ${MAIN_FLOW.map((s, i) => {
+            let cls = "upcoming";
+            if (i < currentIndex) cls = "done";
+            else if (i === currentIndex) cls = "active";
+            return `<div class="step-pill ${cls}">${s.replace(/_/g, " ")}</div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function render() {
+      const filtered = getFiltered();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const pageItems = filtered.slice(start, start + pageSize);
+
+      const tbody = document.getElementById("tableBody");
+      const emptyState = document.getElementById("emptyState");
+
+      if (pageItems.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.style.display = "block";
+        emptyState.textContent = "No applications match your search.";
+      } else {
+        emptyState.style.display = "none";
+        tbody.innerHTML = pageItems.map(app => {
+          const id = app._id || app.application_id;
+          const status = app.status || "submitted";
+          return `
+            <tr>
+              <td>#${id}</td>
+              <td style="text-transform:capitalize;">${(app.application_type || "—").replace(/_/g, " ")}</td>
+              <td>${app.parcel?.parcel_number || "—"}</td>
+              <td><span class="status-badge ${status}">${LABELS[status] || status}</span></td>
+              <td>
+                <div class="table-actions">
+                  <button onclick="viewApplicationDetails('${id}')">👁 View</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const totalCount = filtered.length;
+      const rangeStart = totalCount === 0 ? 0 : start + 1;
+      const rangeEnd = Math.min(start + pageSize, totalCount);
+
+      document.getElementById("paginationSummary").textContent =
+        `Showing ${rangeStart}–${rangeEnd} of ${totalCount} applications`;
+      document.getElementById("pageInfo").textContent = `Page ${currentPage} of ${totalPages}`;
+    document.getElementById("resultCount").textContent =
+  `Showing ${rangeStart}–${rangeEnd} of ${totalCount} applications`;
+
+document.getElementById("totalPill").textContent = `${myApplications.length} Applications`;
+      document.getElementById("prevBtn").disabled = currentPage <= 1;
+      document.getElementById("nextBtn").disabled = currentPage >= totalPages;
+    }
+
+    function findApplication(id) {
+      return myApplications.find(app => String(app._id || app.application_id) === String(id));
+    }
+    function getFiltered() {
+  const query = document.getElementById("searchInput")?.value.trim().toLowerCase() || "";
+
+  if (!query) return myApplications;
+
+  const normalizedQuery = query.replace(/_/g, " ");
+
+  return myApplications.filter(app => {
+    const idMatch = String(app._id || app.application_id || "").toLowerCase().includes(query.replace("#", ""));
+    const parcelMatch = String(app.parcel?.parcel_number || "").toLowerCase().includes(query);
+    const typeNormalized = String(app.application_type || "").toLowerCase().replace(/_/g, " ");
+    const typeMatch = typeNormalized.includes(normalizedQuery);
+    return idMatch || parcelMatch || typeMatch;
+  });
+}
+
+    function viewApplicationDetails(id) {
+      const app = findApplication(id);
+      if (!app) return;
+
+      document.getElementById("detailAppId").textContent = `Application #${app._id || app.application_id}`;
+
+      // Status
+      const status = app.status || "submitted";
+      document.getElementById("detailStatusRow").innerHTML = `
+        <div class="detail-row">
+          <span class="label">Current Status</span>
+          <span class="status-badge ${status}">${LABELS[status] || status}</span>
+        </div>
+      `;
+      renderDetailStepper(status);
+
+      const a = app.applicant || {};
+      document.getElementById("detailApplicantBlock").innerHTML = `
+        <div class="detail-row"><span class="label">Name</span><span class="value">${a.first_name || ""} ${a.last_name || ""}</span></div>
+        <div class="detail-row"><span class="label">National ID</span><span class="value">${a.national_id || "—"}</span></div>
+        <div class="detail-row"><span class="label">Phone</span><span class="value">${a.phone || "—"}</span></div>
+        <div class="detail-row"><span class="label">Email</span><span class="value">${a.email || "—"}</span></div>
+      `;
+
+      // Application info
+      document.getElementById("detailAppInfoBlock").innerHTML = `
+        <div class="detail-row"><span class="label">Application Type</span><span class="value" style="text-transform:capitalize;">${(app.application_type || "—").replace(/_/g, " ")}</span></div>
+        ${app.description ? `
+        <div class="reason-box">
+          <div class="label">Description</div>
+          <div class="value" style="font-weight:500;">${app.description}</div>
+        </div>` : ""}
+      `;
+
+      // Parcel
+      const p = app.parcel || {};
+      document.getElementById("detailParcelBlock").innerHTML = `
+        <div class="detail-row"><span class="label">Block</span><span class="value">${p.block_number ?? "—"}</span></div>
+        <div class="detail-row"><span class="label">Parcel</span><span class="value">${p.parcel_number ?? "—"}</span></div>
+        <div class="detail-row"><span class="label">Basin</span><span class="value">${p.basin_number ?? "—"}</span></div>
+        <div class="detail-row"><span class="label">Zone</span><span class="value">${p.zone ?? "—"}</span></div>
+        <div class="detail-row"><span class="label">Area (m²)</span><span class="value">${p.area_m2 ?? "—"}</span></div>
+        <div class="detail-row"><span class="label">Land Use</span><span class="value">${p.land_use ?? "—"}</span></div>
+      `;
+
+      renderDetailMap(p.geojson);
+
+      // Documents (no internal notes)
+      const docs = app.documents || [];
+      const docsBody = document.getElementById("detailDocsBlock");
+      if (docs.length === 0) {
+        docsBody.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">No documents uploaded yet.</p>';
+      } else {
+        docsBody.innerHTML = docs.map(doc => {
+          const dStatus = doc.verification_status || "pending";
+          const badge =
+            dStatus === "verified" ? '<span class="verify-badge verified">✔ Verified</span>' :
+            dStatus === "rejected" ? '<span class="verify-badge rejected">✕ Rejected</span>' :
+            '<span class="verify-badge pending">⏳ Pending</span>';
+
+          const verifiedDate = doc.verified_at
+            ? new Date(doc.verified_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+            : null;
+
+          const fileUrl = doc.file_url || `${API_BASE}/uploads/${doc.name}`;
+
+          return `
+            <div class="doc-row-modal">
+              <img src="${fileUrl}" class="doc-thumb-modal" onclick="openImagePreview('${fileUrl}')"
+                   onerror="this.outerHTML='<div class=\\'doc-icon-modal\\'>📄</div>'">
+              <div>
+                <div class="doc-name-modal">${doc.name}</div>
+                <div class="doc-status-row-modal">
+                  <span style="color:var(--text-muted);">${doc.doc_type}</span>
+                  ${badge}
+                </div>
+                ${verifiedDate ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Verified on ${verifiedDate}</div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Status history
+      const history = app.status_history || [];
+      const historyBody = document.getElementById("detailHistoryBlock");
+      if (history.length === 0) {
+        historyBody.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">No status changes recorded yet.</p>';
+      } else {
+        historyBody.innerHTML = [...history].reverse().map(h => {
+          const date = h.changed_at
+            ? new Date(h.changed_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+            : "";
+          return `
+            <div class="history-item">
+              <strong>${LABELS[h.status] || h.status}</strong> — ${date}<br>
+              ${h.note || ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      openModal("modalAppDetails");
+    }
+
+    function renderDetailMap(geojson) {
+      const mapWrap = document.getElementById("detailMapWrap");
+      const hasShape = geojson && geojson.features && geojson.features.length > 0;
+
+      if (!hasShape) {
+        mapWrap.innerHTML = `<div class="modal-map-empty">No parcel boundary recorded yet.</div>`;
+        return;
+      }
+
+      mapWrap.innerHTML = `<div class="modal-map" id="detailMap"></div>`;
+
+      if (detailMapInstance) {
+        detailMapInstance.remove();
+        detailMapInstance = null;
+      }
+
+      // Leaflet needs the container to exist in DOM before init
+      setTimeout(() => {
+        detailMapInstance = L.map("detailMap", {
+          zoomControl: true, dragging: true, scrollWheelZoom: false
+        });
+
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 20, attribution: "&copy; OpenStreetMap"
+        }).addTo(detailMapInstance);
+
+        const geoLayer = L.geoJSON(geojson, {
+          style: { color: "#c9a84c", weight: 2, fillColor: "#c9a84c", fillOpacity: 0.25 }
+        }).addTo(detailMapInstance);
+
+        detailMapInstance.fitBounds(geoLayer.getBounds(), { padding: [20, 20] });
+      }, 50);
+    }
+
+    function openImagePreview(url) {
+      document.getElementById("imagePreviewImg").src = url;
+      openModal("modalImagePreview");
+    }
+
+    document.getElementById("searchInput")?.addEventListener("input", () => { currentPage = 1; render(); });
+    document.getElementById("resetBtn")?.addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      currentPage = 1;
+      render();
+    });
+    document.getElementById("prevBtn")?.addEventListener("click", () => { if (currentPage > 1) { currentPage--; render(); } });
+    document.getElementById("nextBtn")?.addEventListener("click", () => { currentPage++; render(); });
+
+    loadApplications();
+  </script>
+</body>
+
+</html>

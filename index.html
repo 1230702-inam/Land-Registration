@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>State of Palestine – National Land Registration Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-lt: #e8c76a;
+      --dark: #1a1f2e;
+      --dark2: #242a3a;
+      --dark3: #2e3547;
+      --text: #ffffff;
+      --muted: #a0a8bc;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    html,
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── HERO BACKGROUND ─── */
+    .hero-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: url('images/image.png') center/cover no-repeat;
+      background-size: cover;
+    }
+
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    /* ─── LAYOUT ─── */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 22px 48px;
+      border-bottom: none;
+      background: transparent;
+      backdrop-filter: none;
+    }
+
+    .navbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      margin: 0 auto;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    .nav-links a.active {
+      color: #d4a84f;
+      border-bottom: 2px solid #d4a84f;
+      padding-bottom: 4px;
+    }
+
+
+    .nav-lang {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      color: #fff;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+
+    .nav-lang:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* ─── MAIN CONTENT ─── */
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      padding: 140px 64px 48px;
+      gap: 52px;
+    }
+
+    .hero-left {
+      flex: 1;
+      padding-right: 52px;
+      max-width: 640px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(44px, 5.5vw, 72px);
+      font-weight: 800;
+      line-height: 1.08;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    /* Palestinian flag underline accent */
+    .flag-bar {
+      display: flex;
+      height: 4px;
+      width: 120px;
+      margin-bottom: 28px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .flag-bar span {
+      flex: 1;
+    }
+
+    .flag-bar .fb-black {
+      background: #000;
+    }
+
+    .flag-bar .fb-white {
+      background: #fff;
+    }
+
+    .flag-bar .fb-green {
+      background: #006233;
+    }
+
+    .flag-bar .fb-red {
+      background: #CE1126;
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      color: rgba(255, 255, 255, 0.82);
+      font-weight: 300;
+      line-height: 1.7;
+      max-width: 520px;
+      margin-bottom: 52px;
+    }
+
+    /* Feature cards row */
+    .feature-cards {
+      display: flex;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .fcard {
+      flex: 1;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 30px 22px;
+      transition: border-color .2s, transform .2s, background .2s;
+      cursor: default;
+    }
+
+    .fcard:hover {
+      border-color: rgba(201, 168, 76, 0.5);
+      transform: translateY(-3px);
+    }
+
+    .fcard-icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      color: #d4a84f;
+    }
+
+    .fcard-icon svg,
+    .fcard-icon i {
+      width: 48px;
+      height: 48px;
+      display: block;
+      color: inherit;
+    }
+
+    .card-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 24px;
+      display: block;
+      color: #d4a84f;
+    }
+
+    .card-icon svg,
+    .card-icon i {
+      width: 100%;
+      height: 100%;
+      display: block;
+      color: inherit;
+    }
+
+    .card-icon-img {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 22px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .fcard {
+      background: rgba(44, 49, 67, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 28px;
+
+      padding: 25px 20px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .fcard h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .fcard p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      margin: 0;
+    }
+
+    /* ─── RIGHT: login card ─── */
+    .login-card {
+      width: 390px;
+      max-width: 100%;
+      flex-shrink: 0;
+      margin-left: auto;
+      max-height: 90vh;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+
+      background: rgba(44, 49, 67, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 28px;
+
+      padding: 40px 20px 40px 20px;
+
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Title */
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    /* Subtitle */
+    .card-sub {
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    /* Labels */
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 8px;
+      display: block;
+      width: 100%;
+    }
+
+    /* Input wrapper */
+    .input-wrap {
+      position: relative;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    /* Inputs */
+    .input-wrap input {
+      width: 100%;
+      height: 50px;
+
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+
+      color: #fff;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+
+      padding: 0 44px 0 46px;
+
+      outline: none;
+      transition: border-color .2s, background .2s;
+    }
+
+    .input-wrap input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .input-wrap input:focus {
+      border-color: rgba(201, 168, 76, 0.55);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .input-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      padding: 0;
+      transition: color .2s;
+    }
+
+    .eye-btn:hover {
+      color: #fff;
+    }
+
+    .eye-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      margin-top: -4px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .remember input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .forgot {
+      font-size: 13px;
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color .2s;
+    }
+
+    .forgot:hover {
+      color: var(--gold-lt);
+    }
+
+    .btn-signin,
+    .btn-signup {
+      width: 100%;
+      height: 56px;
+      background: linear-gradient(135deg, #D4A84F 0%, #e8c76a 50%, #c9a84c 100%);
+      border: none;
+      border-radius: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #1a1506;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .btn-signin:hover,
+    .btn-signup:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-signin:active,
+    .btn-signup:active {
+      transform: translateY(0);
+    }
+
+    .register-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .register-link a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color .2s;
+    }
+
+    .register-link a:hover {
+      color: var(--gold-lt);
+    }
+
+    @media (max-width: 1024px) {
+      .main {
+        flex-direction: column;
+        padding: 32px 24px 0;
+        align-items: flex-start;
+      }
+
+      .hero-left {
+        max-width: 100%;
+        padding-right: 0;
+        margin-bottom: 40px;
+      }
+
+      .login-card {
+        width: 100%;
+        max-width: 480px;
+        align-self: center;
+      }
+
+      nav {
+        padding: 14px 24px;
+      }
+
+      .nav-links {
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+
+      .feature-cards {
+        flex-direction: column;
+      }
+    }
+
+    .card-logo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .card-logo img {
+      width: 90px;
+      height: auto;
+    }
+
+    .login-card::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .login-card::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+    }
+
+    .login-card::-webkit-scrollbar-thumb {
+      background: rgba(212, 168, 79, 0.3);
+      border-radius: 10px;
+    }
+
+    .login-card::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 168, 79, 0.5);
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 4px;
+      margin: 4px 0 20px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 10px 0;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+
+    .toggle-btn.active {
+      background: linear-gradient(135deg, #D4A84F, #e8c76a);
+      color: #1a1506;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="hero-bg"></div>
+  <div class="page">
+
+
+    <nav class="navbar">
+      <div class="nav-brand">
+        <img src="images/image2.png" alt="logo" class="logo">
+
+        <div class="brand-text">
+          <h1>State of Palestine</h1>
+          <p>Ministry of Land &amp; Settlement</p>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a href="#" class="active">HOME</a>
+        <a href="#">ABOUT</a>
+        <a href="#">CONTACT</a>
+      </div>
+    </nav>
+
+    <div class="main">
+
+      <div class="hero-left">
+        <p class="eyebrow">STATE OF PALESTINE</p>
+        <h2 class="hero-title">National Land<br>Registration<br>Portal</h2>
+        <div class="flag-bar">
+          <span class="fb-black"></span>
+          <span class="fb-white"></span>
+          <span class="fb-green"></span>
+          <span class="fb-red"></span>
+        </div>
+        <p class="hero-sub">
+          Efficient. Transparent. Accessible.<br>
+          Securing Land Rights, Building the Future.
+        </p>
+
+        <!-- Feature cards -->
+        <div class="feature-cards">
+          <!-- Land Registration -->
+          <div class="fcard">
+            <div class="fcard-logo">
+              <img src="images/icons8-building-50.png" alt="Landmark icon" />
+            </div>
+            <h3>Land Registration</h3>
+            <p>Secure &amp; Reliable</p>
+          </div>
+          <div class="fcard">
+            <div class="fcard-logo">
+              <img src="images/icons8-document-50.png" alt="Landmark icon" />
+            </div>
+            <h3>Track Applications</h3>
+            <p>Real-time Updates</p>
+          </div>
+          <div class="fcard">
+            <div class="fcard-logo">
+              <img src="images/shield-off.svg" alt="Landmark icon" />
+            </div>
+            <h3>Secure &amp; Trusted</h3>
+            <p>Your Data is Protected</p>
+          </div>
+        </div>
+      </div>
+      <div class="login-card" id="loginCard">
+        <div class="card-logo">
+          <img src="images/landmark.svg" alt="Landmark icon" />
+        </div>
+
+        <!-- Toggle: Citizen / Employee -->
+        <div class="toggle-row" id="toggleRow">
+          <button type="button" id="tabCitizen" class="toggle-btn active"
+            onclick="switchTab('citizen')">Citizen</button>
+          <button type="button" id="tabEmployee" class="toggle-btn" onclick="switchTab('employee')">Employee</button>
+        </div>
+
+        <h2 class="card-title" id="cardTitle">Welcome Back</h2>
+        <p class="card-sub" id="cardSub">Sign in to your account</p>
+
+        <label class="field-label" for="uid">Email or National ID</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </span>
+          <input type="text" id="uid" placeholder="Enter your email or national ID" autocomplete="off" />
+        </div>
+
+        <label class="field-label" for="pwd">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </span>
+          <input type="password" id="pwd" placeholder="Enter your password" autocomplete="new-password" />
+          <button class="eye-btn" onclick="togglePwd()" aria-label="Show/hide password" type="button">
+            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+          </button>
+        </div>
+
+        <button class="btn-signin" type="button" onclick="handleLogin()">SIGN IN</button>
+
+        <p class="register-link" id="registerRow">
+          Don't have an account? <a href="#" onclick="toggleRegisterCard(event)">Register here</a>
+        </p>
+      </div>
+      <div class="login-card" id="registerCard" style="display: none;">
+        <div class="card-logo">
+          <img src="images/landmark.svg" alt="Landmark icon" />
+        </div>
+        <h2 class="card-title">Create Account</h2>
+        <p class="card-sub">Join the Land Registry</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <label class="field-label" for="fname">First Name</label>
+            <div class="input-wrap">
+              <input type="text" id="fname" placeholder="First Name" autocomplete="given-name" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="lname">Last Name</label>
+            <div class="input-wrap">
+              <input type="text" id="lname" placeholder="Last Name" autocomplete="family-name" />
+            </div>
+          </div>
+        </div>
+
+        <label class="field-label" for="nid">National ID Number</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </span>
+          <input type="text" id="nid" placeholder="Enter your National ID" autocomplete="off" />
+        </div>
+
+        <label class="field-label" for="email">Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M4 4h16v16H4z" />
+              <path d="M4 6l8 7 8-7" />
+            </svg>
+          </span>
+          <input type="email" id="email" placeholder="Enter your email address" autocomplete="email" />
+        </div>
+
+        <label class="field-label" for="phone">Phone Number</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2c-3.1-.15-6.07-1.2-8.71-3.16a19.94 19.94 0 0 1-6.15-6.15C3.2 9.18 2.15 6.2 2 3.09A2 2 0 0 1 4 1h3a2 2 0 0 1 2 1.72c.12 1.21.37 2.39.74 3.52a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6.06 6.06l1.57-1.12a2 2 0 0 1 2.11-.45c1.13.37 2.31.62 3.52.74A2 2 0 0 1 22 16.92z" />
+            </svg>
+          </span>
+          <input type="tel" id="phone" placeholder="Enter your phone number" autocomplete="tel" />
+        </div>
+
+        <label class="field-label" for="regpwd">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </span>
+          <input type="password" id="regpwd" placeholder="Create a password" autocomplete="new-password" />
+        </div>
+
+        <label class="field-label" for="confpwd">Confirm Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </span>
+          <input type="password" id="confpwd" placeholder="Confirm password" autocomplete="new-password" />
+        </div>
+
+        <button class="btn-signup" type="button" onclick="handleRegister()">CREATE ACCOUNT</button>
+
+        <p class="register-link">
+          Already have an account? <a href="#" onclick="toggleRegisterCard(event)">Sign in here</a>
+        </p>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /page -->
+
+  <script>
+let pwdVisible = false;
+fetch("http://localhost:8000/auth/employee-login", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email: "employee2@gmail.com", password: "AnotherPass456" })
+}).then(r => r.json()).then(d => console.log("RESULT:", d)).catch(e => console.log("ERROR:", e));
+console.log("tabEmployee element:", document.getElementById('tabEmployee'));
+console.log("typeof switchTab:", typeof switchTab);
+console.log("typeof handleLogin:", typeof handleLogin);
+
+function togglePwd() {
+  pwdVisible = !pwdVisible;
+  const inp = document.getElementById('pwd');
+  const ico = document.getElementById('eyeIcon');
+  inp.type = pwdVisible ? 'text' : 'password';
+  ico.innerHTML = pwdVisible
+    ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+    : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+}
+
+function toggleRegisterCard(event) {
+  event.preventDefault();
+
+  const loginCard = document.getElementById("loginCard");
+  const registerCard = document.getElementById("registerCard");
+
+  if (registerCard.style.display === "none" || registerCard.style.display === "") {
+    loginCard.style.display = "none";
+    registerCard.style.display = "block";
+  } else {
+    registerCard.style.display = "none";
+    loginCard.style.display = "block";
+  }
+}
+
+async function registerUser(e) {
+  e.preventDefault();
+
+  const fullName = document.getElementById("fullName").value;
+  const nationalId = document.getElementById("nationalId").value;
+  const email = document.getElementById("email").value;
+  const phone = document.getElementById("phone").value;
+  const password = document.getElementById("password").value;
+
+  try {
+    const response = await fetch(
+      "http://localhost:8000/auth/register",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          full_name: fullName,
+          national_id: nationalId,
+          email: email,
+          phone: phone,
+          password: password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.ok) {
+      alert("Account created successfully");
+
+      document.getElementById("registerCard").style.display = "none";
+      document.getElementById("loginCard").style.display = "flex";
+    } else {
+      alert(data.detail);
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert("Server connection error");
+  }
+}
+
+
+async function handleRegister() {
+  const fname = document.getElementById('fname').value.trim();
+  const lname = document.getElementById('lname').value.trim();
+  const nid = document.getElementById('nid').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const pwd = document.getElementById('regpwd').value;
+  const confpwd = document.getElementById('confpwd').value;
+
+  if (!fname || !lname || !nid || !email || !phone || !pwd || !confpwd) {
+    alert("Please fill in all fields.");
+    return;
+  }
+
+  if (pwd !== confpwd) {
+    alert("Passwords do not match.");
+    return;
+  }
+
+  if (!/^[A-Za-z\s]+$/.test(fname)) {
+    alert("First name should contain letters only.");
+    return;
+  }
+
+  if (!/^[A-Za-z\s]+$/.test(lname)) {
+    alert("Last name should contain letters only.");
+    return;
+  }
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailPattern.test(email)) {
+    alert("Please enter a valid email address.");
+    return;
+  }
+
+  const phonePattern = /^(059|056)\d{7}$/;
+
+  if (!phonePattern.test(phone)) {
+    alert("Phone number must start with 059 and contain exactly 10 digits.");
+    return;
+  }
+
+  const idPattern = /^\d{9}$/;
+
+  if (!idPattern.test(nid)) {
+    alert("National ID must contain exactly 9 digits.");
+    return;
+  }
+
+  if (pwd.length < 6) {
+    alert("Password must be at least 6 characters long.");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "http://127.0.0.1:8000/auth/register",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          first_name: fname,
+          last_name: lname,
+          national_id: nid,
+          email: email,
+          phone: phone,
+          password: pwd
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.ok) {
+      alert(data.message);
+
+      document.getElementById('fname').value = '';
+      document.getElementById('lname').value = '';
+      document.getElementById('nid').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('phone').value = '';
+      document.getElementById('regpwd').value = '';
+      document.getElementById('confpwd').value = '';
+
+      document.getElementById("registerCard").style.display = "none";
+      document.getElementById("loginCard").style.display = "flex";
+    } else {
+      alert(data.message || data.detail || "Registration failed.");
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert("Cannot connect to server.");
+  }
+}
+
+
+// ---------------- LOGIN MODE (citizen / employee) ----------------
+let loginMode = "citizen"; // الافتراضي
+
+function switchTab(mode) {
+  loginMode = mode;
+
+  console.log("Login mode switched to:", loginMode); // ← مؤقت للتشخيص، احذفيه لو بدك بعد ما تتأكدي إنه شغال
+
+  const tabCitizen = document.getElementById('tabCitizen');
+  const tabEmployee = document.getElementById('tabEmployee');
+
+  if (tabCitizen) tabCitizen.classList.toggle('active', mode === 'citizen');
+  if (tabEmployee) tabEmployee.classList.toggle('active', mode === 'employee');
+
+  const registerRow = document.getElementById('registerRow');
+  if (registerRow) registerRow.style.display = (mode === 'employee') ? 'none' : 'block';
+
+  const cardTitle = document.getElementById('cardTitle');
+  const cardSub = document.getElementById('cardSub');
+  const uidInput = document.getElementById('uid');
+
+  if (mode === 'employee') {
+    if (cardTitle) cardTitle.textContent = 'Employee Login';
+    if (cardSub) cardSub.textContent = 'Sign in to the registrar dashboard';
+    if (uidInput) uidInput.placeholder = 'Enter your employee email';
+  } else {
+    if (cardTitle) cardTitle.textContent = 'Welcome Back';
+    if (cardSub) cardSub.textContent = 'Sign in to your account';
+    if (uidInput) uidInput.placeholder = 'Enter your email or national ID';
+  }
+}
+
+async function handleLogin() {
+  const uid = document.getElementById('uid').value.trim();
+  const pwd = document.getElementById('pwd').value; // ← ما منعمل trim للباسورد، ممكن يكون فيه مسافات مقصودة
+
+  if (!uid || !pwd) {
+    alert("Please fill all fields");
+    return;
+  }
+console.log("Current loginMode:", loginMode);
+  const endpoint = loginMode === "employee"
+    ? "http://localhost:8000/auth/employee-login"
+    : "http://localhost:8000/auth/login";
+
+  console.log("Logging in as:", loginMode, "→", endpoint); // ← مؤقت للتشخيص
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: uid, password: pwd })
+    });
+
+    const data = await response.json();
+
+    console.log("Login response:", response.status, data); // ← مؤقت للتشخيص
+
+    if (response.ok) {
+      if (loginMode === "employee") {
+        localStorage.setItem("employee_id", data.employee_id);
+        localStorage.setItem("token", data.token || "");
+        window.location.href = "employeedash.html";
+      } else {
+        localStorage.setItem("user_id", data.user_id);
+        localStorage.setItem("token", data.token || "");
+        window.location.href = "dashboard.html";
+      }
+    } else {
+      alert(data.detail || data.message || "Invalid credentials");
+    }
+  } catch (error) {
+    console.error(error);
+    alert("Server connection error");
+  }
+}
+  </script>
+</body>
+
+</html>

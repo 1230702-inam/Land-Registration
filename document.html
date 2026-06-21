@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Review</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-bg: #0f1524;
+            --dark-secondary: #1a2038;
+            --dark-tertiary: #242d45;
+            --gold: #d4a84f;
+            --gold-light: #e8c76a;
+            --text: #ffffff;
+            --text-muted: #a0a8bc;
+            --border: rgba(255, 255, 255, 0.08);
+            --green: #10b981;
+            --red: #ef4444;
+            --yellow: #f59e0b;
+            --blue: #3b82f6;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .container { display: flex; height: 100vh; width: 100%; }
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+        .header {
+            position: absolute; top: 0; left: 0; width: 100%;
+            background: transparent; padding: 22px 48px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 32px; z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; flex: 1; }
+        .nav-brand { display: flex; align-items: center; gap: 14px; }
+        .nav-brand .logo { width: 56px; height: 56px; object-fit: contain; }
+        .brand-text h1 { margin: 0; font-size: 16px; color: #fff; font-weight: 600; letter-spacing: 0.2px; }
+        .brand-text p { margin: 2px 0 0; color: rgba(255, 255, 255, 0.78); font-size: 12px; }
+        .header-nav { display: flex; align-items: center; gap: 28px; }
+        .nav-link { color: #d1d5db; text-decoration: none; font-size: 15px; font-weight: 600; transition: .25s; }
+        .nav-link:hover, .nav-link.active { color: white; }
+        .header-right { display: flex; align-items: center; gap: 24px; }
+        .user-avatar {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: #1a1506; font-weight: 600; font-size: 14px;
+        }
+        .user-info { display: flex; flex-direction: column; gap: 2px; }
+        .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
+        .user-role { font-size: 11px; color: var(--text-muted); }
+
+        .content {
+            flex: 1; overflow-y: auto; padding: 120px 32px 32px;
+            background: linear-gradient(rgba(15, 21, 36, 0.5), rgba(15, 21, 36, 0.5)), url('images/image.png') center/cover no-repeat;
+            background-size: cover; background-attachment: fixed; background-blend-mode: multiply;
+        }
+        .content-inner { max-width: 1280px; margin: 0 auto; width: 100%; }
+        .breadcrumb { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+        .breadcrumb a { color: var(--text-muted); text-decoration: none; }
+        .breadcrumb a:hover { color: var(--gold); }
+        .breadcrumb span.sep { margin: 0 6px; }
+        .breadcrumb span.current { color: var(--text); }
+
+        .page-heading {
+            margin-bottom: 24px; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border); border-radius: 20px; padding: 26px 28px;
+            display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+        }
+        .page-heading h1 { font-size: 24px; margin-bottom: 6px; }
+        .page-heading p { font-size: 13px; color: var(--text-muted); }
+
+        .status-pill-lg {
+            padding: 10px 18px; border-radius: 14px; font-size: 13px; font-weight: 700;
+            text-transform: capitalize; white-space: nowrap;
+        }
+        .st-submitted, .st-pre_checked { background: rgba(59, 130, 246, 0.15); color: var(--blue); }
+        .st-survey_required, .st-surveyed { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
+        .st-legal_review { background: rgba(212, 168, 79, 0.18); color: var(--gold); }
+        .st-approved, .st-certificate_issued { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+        .st-closed { background: rgba(160, 168, 188, 0.15); color: var(--text-muted); }
+        .st-rejected, .st-under_objection, .st-missing_documents { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+        .st-on_hold { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
+
+        .card {
+            background: rgba(44, 49, 67, 0.78); border: 1px solid var(--border); border-radius: 28px;
+            padding: 26px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35); margin-bottom: 24px;
+        }
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+        .section-title { font-size: 16px; font-weight: 800; }
+        .section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+        .grid-two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+        .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+        .field-group label {
+            display: block; font-size: 11px; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
+        }
+        .field-group .value {
+            padding: 12px 14px; border-radius: 12px; background: var(--dark-tertiary);
+            border: 1px solid var(--border); font-size: 13px; color: var(--text);
+        }
+        .field-group input, .field-group select, .field-group textarea {
+            width: 100%; padding: 12px 14px; border-radius: 12px; background: var(--dark-tertiary);
+            border: 1px solid var(--border); color: var(--text); font-size: 13px; outline: none; font-family: inherit;
+        }
+        .field-group.full { grid-column: 1 / -1; }
+
+        .map-placeholder {
+            margin-top: 14px; height: 160px; border-radius: 16px; border: 1px dashed rgba(255, 255, 255, 0.18);
+            background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0 10px, rgba(255, 255, 255, 0.04) 10px 20px);
+            display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 12px; gap: 8px;
+        }
+
+        .doc-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            padding: 18px 4px; border-top: 1px dashed rgba(255, 255, 255, 0.12); flex-wrap: wrap;
+        }
+        .doc-row:first-child { border-top: none; padding-top: 4px; }
+        .doc-meta { display: flex; align-items: center; gap: 14px; }
+        .doc-icon {
+            width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, 0.06);
+            display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+        }
+        .doc-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+        .doc-status-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; }
+        .doc-status-row .label { color: var(--text-muted); }
+
+        .verify-badge { padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+        .verify-badge.verified { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+        .verify-badge.pending { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
+        .verify-badge.rejected { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+        .doc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .doc-btn { border: none; border-radius: 10px; padding: 9px 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.2s; white-space: nowrap; }
+        .doc-btn.view { background: rgba(255, 255, 255, 0.07); color: var(--text); }
+        .doc-btn.view:hover { background: rgba(255, 255, 255, 0.13); }
+        .doc-btn.verify { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
+        .doc-btn.verify:hover { background: rgba(16, 185, 129, 0.24); }
+        .doc-btn.reject { background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+        .doc-btn.reject:hover { background: rgba(239, 68, 68, 0.24); }
+
+        .workflow-stepper { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+        .step-pill {
+            flex: 1 1 100px; text-align: center; padding: 10px 8px; border-radius: 12px;
+            font-size: 11px; font-weight: 700; background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border); color: var(--text-muted);
+            opacity: 0.55; transition: opacity .2s, background .2s, color .2s, border-color .2s;
+        }
+        .step-pill.done { opacity: 1; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.3); color: var(--green); }
+        .step-pill.active { opacity: 1; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-color: transparent; color: #1a1506; font-weight: 800; }
+        .step-pill.upcoming { opacity: 0.4; }
+
+        .actions-row { display: flex; flex-wrap: wrap; gap: 12px; }
+        .btn-primary {
+            background: var(--gold); color: #1a1506; border: none; border-radius: 14px;
+            padding: 14px 22px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.2s; white-space: nowrap;
+        }
+        .btn-primary:hover { background: var(--gold-light); }
+        .btn-primary:disabled { background: rgba(212, 168, 79, 0.25); color: rgba(26, 21, 6, 0.5); cursor: not-allowed; }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px; padding: 14px 22px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s; white-space: nowrap;
+        }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 14px; padding: 14px 22px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.2s; white-space: nowrap;
+        }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.22); }
+        .btn-hold {
+            background: rgba(245, 158, 11, 0.14); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 14px; padding: 14px 22px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.2s; white-space: nowrap;
+        }
+        .btn-hold:hover { background: rgba(245, 158, 11, 0.22); }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(8, 11, 20, 0.7); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-card {
+            width: 100%; max-width: 460px; background: rgba(30, 35, 54, 0.97); border: 1px solid var(--border);
+            border-radius: 24px; padding: 28px; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5);
+        }
+        .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
+        .modal-header h3 { font-size: 17px; font-weight: 700; }
+        .modal-header p { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+        .modal-close { background: rgba(255, 255, 255, 0.06); border: none; color: var(--text); width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 14px; flex-shrink: 0; }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.12); }
+        .modal-body label { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px; }
+        .modal-body select, .modal-body input, .modal-body textarea {
+            width: 100%; padding: 12px 14px; border-radius: 12px; background: var(--dark-tertiary);
+            border: 1px solid var(--border); color: var(--text); font-size: 13px; font-family: inherit; outline: none;
+        }
+        .modal-body textarea { resize: vertical; min-height: 70px; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+        .missing-list { list-style: none; margin-top: 14px; }
+        .missing-list li {
+            padding: 10px 14px; border-radius: 10px; background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25); color: #fca5a5; font-size: 13px; margin-bottom: 8px;
+        }
+
+        .toast {
+            position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: rgba(16, 185, 129, 0.95); color: #06281c; font-weight: 700; font-size: 13px;
+            padding: 14px 22px; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            opacity: 0; pointer-events: none; transition: all 0.3s ease; z-index: 1100;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.error { background: rgba(239, 68, 68, 0.95); color: #2b0b0b; }
+
+        .required-hint { font-size: 11px; color: var(--red); margin-top: 6px; display: none; }
+        .required-hint.show { display: block; }
+
+        .section-grid-two { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; margin-bottom: 32px; }
+        .notes_card {
+            background: rgba(44, 49, 67, 0.78); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 28px;
+            padding: 24px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+        }
+        .section-action { font-size: 12px; color: var(--gold); cursor: pointer; font-weight: 600; }
+        .section-action:hover { color: var(--gold-light); }
+        .new-app-card {
+            background: rgba(44, 49, 67, 0.78); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 28px;
+            padding: 24px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+        }
+        .three-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px; }
+        .notes-textarea {
+            width: 100%; min-height: 90px; padding: 14px 16px; border-radius: 14px; background: var(--dark-tertiary);
+            border: 1px solid var(--border); color: var(--text); font-size: 13px; font-family: inherit; outline: none;
+            resize: vertical; margin-bottom: 12px;
+        }
+        .note-item {
+            font-size: 12.5px; color: var(--text-muted); padding: 12px 0;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+        .note-item:first-child { border-top: none; }
+        .note-item strong { color: var(--gold); }
+        .idempotency-note { font-size: 11.5px; color: var(--text-muted); margin-top: 14px; line-height: 1.5; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 168, 79, 0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(212, 168, 79, 0.5); }
+
+        @media (max-width: 980px) {
+            .grid-two, .field-grid, .three-cards, .section-grid-two { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 720px) {
+            .header { flex-direction: column; align-items: stretch; position: relative; }
+            .container { flex-direction: column; height: auto; }
+            html, body { overflow: auto; }
+            .content { padding-top: 32px; }
+        }
+       #notesList {
+            max-height: 130px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(212, 168, 79, 0.3); border-radius: 4px; }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <div class="nav-brand">
+                        <img src="images/image2.png" alt="logo" class="logo">
+                        <div class="brand-text">
+                            <h1>State of Palestine</h1>
+                            <p>Ministry of Land &amp; Settlement</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="header-nav">
+                    <a href="employeedash.html" class="nav-link">Dashboard</a>
+                    <a href="pendingapplication.html" class="nav-link active">Applications</a>
+                </div>
+
+             <div class="header-right">
+    <div class="user-avatar" id="userAvatar">—</div>
+    <div class="user-info">
+        <div class="user-name" id="userName">Loading...</div>
+        <div class="user-role">Registrar / Employee</div>
+    </div>
+</div>
+            </header>
+
+            <div class="content">
+                <div class="content-inner">
+
+                    <div class="breadcrumb">
+                        <a href="employeedash.html">Dashboard</a>
+                        <span class="sep">/</span>
+                        <a href="pendingapplication.html">Pending Applications</a>
+                        <span class="sep">/</span>
+                        <span class="current" id="breadcrumbAppId"></span>
+                    </div>
+
+                    <div class="page-heading">
+                        <div>
+                            <h1 id="pageTitle">Loading...</h1>
+                            <p id="pageSubtitle">Loading...</p>
+                        </div>
+                        <span class="status-pill-lg st-submitted" id="statusPillTop">Submitted</span>
+                    </div>
+
+                    <div class="card">
+                        <div class="section-header">
+                            <div>
+                                <h2 class="section-title">Workflow Progress</h2>
+                                <p class="section-sub">Current state determines which actions are available below.</p>
+                            </div>
+                        </div>
+                        <div class="workflow-stepper" id="stepper">
+                            <div class="step-pill" data-state="submitted">submitted</div>
+                            <div class="step-pill" data-state="pre_checked">pre_checked</div>
+                            <div class="step-pill" data-state="survey_required">survey_required</div>
+                            <div class="step-pill" data-state="surveyed">surveyed</div>
+                            <div class="step-pill" data-state="legal_review">legal_review</div>
+                            <div class="step-pill" data-state="approved">approved</div>
+                            <div class="step-pill" data-state="certificate_issued">certificate_issued</div>
+                            <div class="step-pill" data-state="closed">closed</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-two">
+                        <div class="card">
+                            <div class="section-header">
+                                <h2 class="section-title">Applicant</h2>
+                            </div>
+                            <div class="field-grid">
+                                <div class="field-group full">
+                                    <label>Name</label>
+                                    <div class="value" id="applicantName">—</div>
+                                </div>
+                                <div class="field-group">
+                                    <label>National ID</label>
+                                    <div class="value" id="nationalId">—</div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Owner Reference</label>
+                                    <div class="value" id="ownerReference">—</div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Email</label>
+                                    <div class="value" id="email">—</div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Phone Number</label>
+                                    <div class="value" id="phone">—</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="section-header">
+                                <h2 class="section-title">Parcel</h2>
+                            </div>
+                            <div class="field-grid">
+                                <div class="field-group">
+                                    <label>Block</label>
+                                    <div class="value" id="parcel_block">—</div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Parcel</label>
+                                    <div class="value" id="parcel_number">—</div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Basin</label>
+                                    <div class="value" id="parcel_basin">—</div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Zone</label>
+                                    <div class="value" id="parcel_zone">—</div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Area (m²)</label>
+                                    <div class="value" id="parcel_area">—</div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Land Use</label>
+                                    <div class="value" id="parcel_land_use">—</div>
+                                </div>
+                            </div>
+                            <div id="parcelMap" style="width:100%; height:220px; border-radius:12px; overflow:hidden; margin-top:14px;"></div>
+                            <div class="map-placeholder" id="parcelMapEmpty" style="display:none;">No parcel boundary recorded yet.</div>
+                        </div>
+                    </div>
+
+                    <div class="three-cards">
+                        <div class="card">
+                            <div class="section-header">
+                                <h2 class="section-title">Documents</h2>
+                            </div>
+                            <div id="documents-container"></div>
+                            <div id="preview" style="margin-top:20px;"></div>
+                        </div>
+
+                       <div class="notes_card">
+    <div class="section-header">
+        <h2 class="section-title">Internal Notes &amp; Remarks</h2>
+    </div>
+    <textarea class="notes-textarea" id="noteInput" placeholder="Add an internal registrar note..."></textarea>
+    <button class="btn-primary" style="margin-bottom:14px;" onclick="saveNote()">Save Note</button>
+    <div id="notesList"></div>
+</div>
+
+                        <div class="new-app-card">
+                            <div class="section-header">
+                                <h2 class="section-title">Certificate Issuance</h2>
+                            </div>
+                            <div class="field-grid" style="grid-template-columns: 1fr;">
+                                <div class="field-group">
+                                    <label>Application State</label>
+                                    <input type="text" id="certStateInput" readonly>
+                                </div>
+                                <div class="field-group">
+                                    <label>Certificate Reference</label>
+                                    <input type="text" id="certReferenceInput" placeholder="Generated after approval" readonly>
+                                </div>
+                            </div>
+                            <p class="idempotency-note">Certificates can only be generated once the application state is
+                                "approved". Approval requires a completed legal review.</p>
+                            <button class="btn-primary" style="margin-top:14px;" id="generateCertBtn" disabled onclick="generateCertificate()">Generate Certificate</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">Available Actions</h2>
+                            <p class="section-sub">Actions update based on the application's current status.</p>
+                        </div>
+                    </div>
+                    <div class="actions-row" id="actionsRow"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Cannot Move (validation failed) -->
+    <div class="modal-overlay" id="modalCannotMove">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3>Cannot move application</h3>
+                    <p>This application is missing required information for the next step.</p>
+                </div>
+                <button class="modal-close" onclick="closeModal('modalCannotMove')">✕</button>
+            </div>
+            <ul class="missing-list" id="missingList"></ul>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalCannotMove')">Close</button>
+            </div>
+        </div>
+    </div>
+<!-- MODAL: Change / Move Status -->
+    <div class="modal-overlay" id="modalChangeStatus">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3>Move Application Status</h3>
+                    <p>Current status: <strong id="changeStatusCurrent">submitted</strong></p>
+                </div>
+                <button class="modal-close" onclick="closeModal('modalChangeStatus')">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <label>Move To</label>
+                <select id="changeStatusTarget" onchange="handleTargetStatusChange()"></select>
+
+                <div id="surveyProofSection" style="display:none;">
+                    <label>Survey Report Reference <span style="color:#ff6b6b;">*</span></label>
+                    <input type="text" id="surveyProofInput" placeholder="e.g. SR-2026-001">
+                    <div class="required-hint" id="surveyProofHint">Please enter a survey report reference before continuing.</div>
+                </div>
+
+                <label>Reason</label>
+                <textarea id="changeStatusReason" placeholder="Explain why this transition is being made"></textarea>
+                <div class="required-hint" id="changeStatusHint">A reason is required to confirm this transition.</div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalChangeStatus')">Cancel</button>
+                <button class="btn-primary" onclick="confirmChangeStatus()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Reject application -->
+    <div class="modal-overlay" id="modalReject">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3>Reject Application</h3>
+                    <p>This action cannot be undone without reopening the case.</p>
+                </div>
+                <button class="modal-close" onclick="closeModal('modalReject')">✕</button>
+            </div>
+            <div class="modal-body">
+                <label>Reason</label>
+                <select id="rejectReason">
+                    <option value="">Select a reason…</option>
+                    <option>Invalid ownership document</option>
+                    <option>Parcel data mismatch</option>
+                    <option>Duplicate application</option>
+                    <option>Other</option>
+                </select>
+                <div class="required-hint" id="rejectHint">Please select a reason before rejecting.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalReject')">Cancel</button>
+                <button class="btn-danger" onclick="confirmReject()">Reject</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Hold -->
+    <div class="modal-overlay" id="modalHold">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3>Put Application On Hold</h3>
+                    <p>The applicant will be notified that action is required.</p>
+                </div>
+                <button class="modal-close" onclick="closeModal('modalHold')">✕</button>
+            </div>
+            <div class="modal-body">
+                <label>Reason</label>
+                <select id="holdReason">
+                    <option value="">Select a reason…</option>
+                    <option>Missing documents</option>
+                    <option>Pending survey confirmation</option>
+                </select>
+                <div class="required-hint" id="holdHint">Please select a reason before confirming.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalHold')">Cancel</button>
+                <button class="btn-hold" onclick="confirmHold()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Reject a single document -->
+    <div class="modal-overlay" id="modalRejectDoc">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3>Reject Document</h3>
+                    <p id="rejectDocName"></p>
+                </div>
+                <button class="modal-close" onclick="closeModal('modalRejectDoc')">✕</button>
+            </div>
+            <div class="modal-body">
+                <label>Reason</label>
+                <input type="text" id="rejectDocReason" placeholder="e.g. Document is illegible or expired">
+                <div class="required-hint" id="rejectDocHint">Please provide a reason.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalRejectDoc')">Cancel</button>
+                <button class="btn-danger" onclick="confirmRejectDoc()">Reject Document</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+                const API_BASE = "http://127.0.0.1:8000";
+        const MAIN_FLOW = [
+            "submitted", "pre_checked", "survey_required", "surveyed",
+            "legal_review", "approved", "certificate_issued", "closed"
+        ];
+
+        const LABELS = {
+            submitted: "Submitted",
+            pre_checked: "Pre-Checked",
+            survey_required: "Survey Required",
+            surveyed: "Surveyed",
+            legal_review: "Legal Review",
+            approved: "Approved",
+            certificate_issued: "Certificate Issued",
+            closed: "Closed",
+            rejected: "Rejected",
+            on_hold: "On Hold",
+            missing_documents: "Missing Documents",
+            under_objection: "Under Objection"
+        };
+
+        let app = null;
+        let currentEmployee = null;
+        let parcelMapInstance = null;
+      async function loadEmployee() {
+    const employeeId = localStorage.getItem("employee_id");
+
+    if (!employeeId) {
+        window.location.href = "index.html";
+        return false;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/employee/${employeeId}`);
+        if (!res.ok) throw new Error("Failed to load employee");
+        currentEmployee = await res.json();
+
+        // اسم الموظف الكامل
+        document.getElementById("userName").textContent =
+            `${currentEmployee.first_name} ${currentEmployee.last_name}`;
+
+        const initials =
+            (currentEmployee.first_name?.[0] || "") + (currentEmployee.last_name?.[0] || "");
+        document.getElementById("userAvatar").textContent = initials.toUpperCase();
+
+        return true;
+    } catch (err) {
+        console.error("Error loading employee:", err);
+        window.location.href = "index.html";
+        return false;
+    }
+}
+
+
+      
+
+        async function loadApplication() {
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+            if (!applicationId) {
+                showToast("No application ID found in the URL.", "error");
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/applications/${applicationId}`);
+                if (!response.ok) throw new Error("Application not found");
+
+                app = await response.json();
+                console.log("Loaded application:", app);
+
+                const appNumber = app.application_id || app._id;
+                document.getElementById("breadcrumbAppId").textContent = `Application #${appNumber}`;
+                document.getElementById("pageTitle").textContent = `Application #${appNumber}`;
+                document.getElementById("pageSubtitle").textContent = `${app.application_type} · ${app.status}`;
+                document.getElementById("applicantName").textContent = `${app.applicant.first_name} ${app.applicant.last_name}`;
+                document.getElementById("nationalId").textContent = app.applicant.national_id || "—";
+                document.getElementById("ownerReference").textContent = app.applicant.user_id || "—";
+                document.getElementById("email").textContent = app.applicant.email || "—";
+                document.getElementById("phone").textContent = app.applicant.phone || "—";
+
+                renderAll();
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to load application data.", "error");
+            }
+        }
+
+   
+        function renderAll() {
+            renderStepper();
+            renderTopStatus();
+            renderParcel();
+            renderDocuments();
+            renderNotes();
+            renderActions();
+            renderCertificateCard();
+        }
+
+        function renderTopStatus() {
+            const pill = document.getElementById("statusPillTop");
+            pill.textContent = LABELS[app.status] || app.status;
+            pill.className = "status-pill-lg st-" + app.status;
+        }
+
+        function renderStepper() {
+            const pills = document.querySelectorAll("#stepper .step-pill");
+            const currentIndex = MAIN_FLOW.indexOf(app.status);
+
+            pills.forEach(pill => {
+                const stepIndex = MAIN_FLOW.indexOf(pill.dataset.state);
+                pill.classList.remove("done", "active", "upcoming");
+
+                if (currentIndex === -1) {
+                    // alternate state (rejected / on_hold / 
+                    // 
+                    //  / under_objection)
+                    pill.classList.add("upcoming");
+                } else if (stepIndex < currentIndex) {
+                    pill.classList.add("done");
+                } else if (stepIndex === currentIndex) {
+                    pill.classList.add("active");
+                } else {
+                    pill.classList.add("upcoming");
+                }
+            });
+        }
+
+    
+        function renderParcel() {
+            const parcel = app.parcel;
+            if (!parcel) return;
+
+            document.getElementById("parcel_block").textContent = parcel.block_number ?? "—";
+            document.getElementById("parcel_number").textContent = parcel.parcel_number ?? "—";
+            document.getElementById("parcel_basin").textContent = parcel.basin_number ?? "—";
+            document.getElementById("parcel_zone").textContent = parcel.zone ?? "—";
+            document.getElementById("parcel_area").textContent = parcel.area_m2 ?? "—";
+            document.getElementById("parcel_land_use").textContent = parcel.land_use ?? "—";
+
+            renderParcelMap(parcel.geojson);
+        }
+
+        function renderParcelMap(geojson) {
+            const mapEl = document.getElementById("parcelMap");
+            const emptyEl = document.getElementById("parcelMapEmpty");
+
+            const hasShape = geojson && geojson.features && geojson.features.length > 0;
+
+            if (!hasShape) {
+                mapEl.style.display = "none";
+                emptyEl.style.display = "flex";
+                return;
+            }
+            mapEl.style.display = "block";
+            emptyEl.style.display = "none";
+
+            if (parcelMapInstance) {
+                parcelMapInstance.remove();
+                parcelMapInstance = null;
+            }
+
+            parcelMapInstance = L.map("parcelMap", {
+                zoomControl: true,
+                dragging: true,
+                scrollWheelZoom: false
+            });
+
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 20,
+                attribution: "&copy; OpenStreetMap"
+            }).addTo(parcelMapInstance);
+
+            const geoLayer = L.geoJSON(geojson, {
+                style: { color: "#c9a84c", weight: 2, fillColor: "#c9a84c", fillOpacity: 0.25 }
+            }).addTo(parcelMapInstance);
+
+            parcelMapInstance.fitBounds(geoLayer.getBounds(), { padding: [20, 20] });
+        }
+
+  
+        let pendingDocIndex = null;
+
+        function docBadge(status) {
+            if (status === "verified") return '<span class="verify-badge verified">✔ Verified</span>';
+            if (status === "rejected") return '<span class="verify-badge rejected">✕ Rejected</span>';
+            return '<span class="verify-badge pending">⏳ Pending</span>';
+        }
+
+        function renderDocuments() {
+            const wrap = document.getElementById("documents-container");
+            wrap.innerHTML = "";
+
+            const docs = app.documents || [];
+            if (docs.length === 0) {
+                wrap.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">No documents uploaded yet.</p>';
+                return;
+            }
+
+            docs.forEach((doc, idx) => {
+                const status = doc.verification_status || "pending";
+                const canAct = status === "pending";
+
+                const row = document.createElement("div");
+                row.className = "doc-row";
+                row.innerHTML = `
+                    <div class="doc-meta">
+                        <div class="doc-icon">📄</div>
+                        <div>
+                            <div class="doc-name">${doc.name}</div>
+                            <div class="doc-status-row">
+                                <span class="label">${doc.doc_type}</span>
+                                ${docBadge(status)}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="doc-actions">
+                        <button class="doc-btn view" onclick="viewDoc(${idx})">View</button>
+                        ${canAct ? `<button class="doc-btn verify" onclick="verifyDoc(${idx})">Verify</button>` : ""}
+                        ${canAct ? `<button class="doc-btn reject" onclick="openRejectDoc(${idx})">Reject</button>` : ""}
+                    </div>
+                `;
+                wrap.appendChild(row);
+            });
+        }
+
+        function viewDoc(idx) {
+            const doc = app.documents[idx];
+            const preview = document.getElementById("preview");
+            const fileUrl = doc.file_url || `uploads/${doc.name}`;
+            preview.innerHTML = `<img src="${fileUrl}" style="max-width:100%; max-height:600px; border-radius:12px;">`;
+        }
+
+        async function verifyDoc(idx) {
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/documents/${idx}/verify`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ verified_by: currentEmployee?._id })
+                });
+                if (!res.ok) throw new Error("Failed to verify document");
+
+                app.documents[idx].verification_status = "verified";
+                renderDocuments();
+                showToast(app.documents[idx].name + " marked as verified");
+            } catch (err) {
+                console.error(err);
+                showToast("Could not verify document.", "error");
+            }
+        }
+
+        function openRejectDoc(idx) {
+            pendingDocIndex = idx;
+            document.getElementById("rejectDocName").textContent = app.documents[idx].name;
+            document.getElementById("rejectDocReason").value = "";
+            document.getElementById("rejectDocHint").classList.remove("show");
+            openModal("modalRejectDoc");
+        }
+
+        async function confirmRejectDoc() {
+            const reason = document.getElementById("rejectDocReason").value.trim();
+            if (!reason) {
+                document.getElementById("rejectDocHint").classList.add("show");
+                return;
+            }
+
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/documents/${pendingDocIndex}/reject`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ reason, rejected_by: currentEmployee?._id })
+                });
+                if (!res.ok) throw new Error("Failed to reject document");
+
+                app.documents[pendingDocIndex].verification_status = "rejected";
+                closeModal("modalRejectDoc");
+                renderDocuments();
+                showToast(app.documents[pendingDocIndex].name + " rejected");
+            } catch (err) {
+                console.error(err);
+                showToast("Could not reject document.", "error");
+            }
+        }
+
+     
+        function renderNotes() {
+            const list = document.getElementById("notesList");
+            list.innerHTML = "";
+
+            const notes = app.internal_notes || [];
+            if (notes.length === 0) {
+                list.innerHTML = '<p style="color:var(--text-muted); font-size:12.5px;">No notes yet.</p>';
+                return;
+            }
+
+            [...notes].reverse().forEach(n => {
+                const date = n.created_at
+                    ? new Date(n.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+                    : "";
+                const div = document.createElement("div");
+                div.className = "note-item";
+                div.innerHTML = `<strong>${n.registrar_label || "Registrar"}</strong> — ${date}<br>${n.text}`;
+                list.appendChild(div);
+            });
+        }
+
+        async function saveNote() {
+            const textarea = document.getElementById("noteInput");
+            const text = textarea.value.trim();
+
+            if (!text) {
+                showToast("Please write a note before saving.", "error");
+                return;
+            }
+            if (!currentEmployee) {
+                showToast("Unable to identify the logged-in employee.", "error");
+                return;
+            }
+
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+            const payload = {
+                text,
+                registrar_id: currentEmployee._id,
+                registrar_label: `Reg. #${currentEmployee.employee_number || currentEmployee._id}`
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/notes`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error("Failed to save note");
+
+                const newNote = await res.json();
+                if (!app.internal_notes) app.internal_notes = [];
+                app.internal_notes.push(newNote);
+
+                renderNotes();
+                textarea.value = "";
+                showToast("Note saved successfully");
+            } catch (err) {
+                console.error(err);
+                showToast("Could not save the note. Please try again.", "error");
+            }
+        }
+function handleTargetStatusChange() {
+    const target = document.getElementById("changeStatusTarget").value;
+
+    console.log("Selected target:", target);
+
+    const uploadSection =
+        document.getElementById("surveyUploadSection");
+
+    const surveyDoc =
+        currentApp.documents?.find(
+            d => d.doc_type === "Survey Report"
+        );
+
+    console.log("Survey doc:", surveyDoc);
+
+    if (target === "surveyed" && !surveyDoc) {
+        uploadSection.style.display = "block";
+    } else {
+        uploadSection.style.display = "none";
+    }
+}
+async function confirmChangeStatus() {
+            const targetStatus = document.getElementById("changeStatusTarget").value;
+            const reason = document.getElementById("changeStatusReason").value.trim();
+            const hint = document.getElementById("changeStatusHint");
+
+            if (!reason) {
+                hint.classList.add("show");
+                return;
+            }
+            hint.classList.remove("show");
+
+            let surveyReport = null;
+            if (targetStatus === "surveyed" && !app.survey_report) {
+                const proofInput = document.getElementById("surveyProofInput");
+                const proofHint = document.getElementById("surveyProofHint");
+                surveyReport = proofInput.value.trim();
+
+                if (!surveyReport) {
+                    proofHint.classList.add("show");
+                    return;
+                }
+                proofHint.classList.remove("show");
+                app.survey_report = surveyReport;
+            }
+
+            const missing = getMissingFields(targetStatus);
+            if (missing.length > 0) {
+                if (surveyReport) delete app.survey_report;
+                closeModal("modalChangeStatus");
+                showMissing(missing);
+                return;
+            }
+
+            closeModal("modalChangeStatus");
+            await transitionTo(targetStatus, reason, surveyReport);
+        }
+        function handleTargetStatusChange() {
+    const target = document.getElementById("changeStatusTarget").value;
+    const proofSection = document.getElementById("surveyProofSection");
+
+    if (target === "surveyed" && !app.survey_report) {
+        proofSection.style.display = "block";
+    } else {
+        proofSection.style.display = "none";
+    }
+}
+const TRANSITION_REQUIREMENTS = {
+            pre_checked: () => {
+                const missing = [];
+                if (!app.applicant?.national_id) missing.push("Applicant national ID is missing");
+                if (!app.parcel?.parcel_number) missing.push("Parcel number is missing");
+                if (!app.parcel?.block_number) missing.push("Block number is missing");
+                return missing;
+            },
+            survey_required: () => {
+                const missing = [];
+                if (!app.parcel?.geojson || !app.parcel.geojson.features?.length) {
+                    missing.push("Parcel boundary (GeoJSON) is missing or invalid");
+                }
+                return missing;
+            },
+            surveyed: () => {
+                const missing = [];
+               
+                if (!app.survey_report) missing.push("Survey report has not been recorded yet");
+                return missing;
+            },
+            legal_review: () => {
+                const missing = [];
+                if (!app.documents || app.documents.length === 0) {
+                    missing.push("Ownership documents have not been uploaded");
+                }
+                return missing;
+            },
+            approved: () => {
+                const missing = [];
+                const hasLegalNote = (app.internal_notes || []).some(n => n.text?.toLowerCase().includes("legal"));
+                if (!hasLegalNote) missing.push("Legal review note has not been recorded");
+                return missing;
+            }
+        };
+
+        function getMissingFields(targetStatus) {
+            const check = TRANSITION_REQUIREMENTS[targetStatus];
+            return check ? check() : [];
+        }
+
+        function renderActions() {
+            const row = document.getElementById("actionsRow");
+            row.innerHTML = "";
+
+            if (app.status === "certificate_issued" || app.status === "closed") {
+                row.innerHTML = '<span style="color:var(--text-muted); font-size:13px;">No further actions available for this application.</span>';
+                return;
+            }
+
+            const currentIndex = MAIN_FLOW.indexOf(app.status);
+
+            if (currentIndex === -1) {
+                // alternate state: rejected / on_hold / missing_documents / under_objection
+                row.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">This application is in a special state (${LABELS[app.status] || app.status}). No forward action available.</p>`;
+                if (app.status === "on_hold") {
+                    const resumeBtn = document.createElement("button");
+                    resumeBtn.className = "btn-primary";
+                    resumeBtn.textContent = "Resume Application";
+                    resumeBtn.onclick = () => transitionTo("submitted", "Resumed from hold");
+                    row.appendChild(resumeBtn);
+                }
+                return;
+            }
+
+            if (currentIndex < MAIN_FLOW.length - 1) {
+                const moveBtn = document.createElement("button");
+                moveBtn.className = "btn-primary";
+                moveBtn.textContent = "Move to Next Status →";
+                moveBtn.onclick = openChangeStatusModal;
+                row.appendChild(moveBtn);
+            }
+
+            const holdBtn = document.createElement("button");
+            holdBtn.className = "btn-hold";
+            holdBtn.textContent = "Put On Hold";
+            holdBtn.onclick = () => openModal("modalHold");
+            row.appendChild(holdBtn);
+
+            const rejectBtn = document.createElement("button");
+            rejectBtn.className = "btn-danger";
+            rejectBtn.textContent = "Reject";
+            rejectBtn.onclick = () => openModal("modalReject");
+            row.appendChild(rejectBtn);
+        }
+
+      
+      function openChangeStatusModal() {
+            document.getElementById("changeStatusCurrent").textContent = LABELS[app.status] || app.status;
+
+            const select = document.getElementById("changeStatusTarget");
+            select.innerHTML = "";
+
+            const currentIndex = MAIN_FLOW.indexOf(app.status);
+            for (let i = currentIndex + 1; i < MAIN_FLOW.length; i++) {
+                const opt = document.createElement("option");
+                opt.value = MAIN_FLOW[i];
+                opt.textContent = LABELS[MAIN_FLOW[i]];
+                select.appendChild(opt);
+            }
+
+            document.getElementById("changeStatusReason").value = "";
+            document.getElementById("changeStatusHint").classList.remove("show");
+
+            document.getElementById("surveyProofInput").value = "";
+            document.getElementById("surveyProofHint").classList.remove("show");
+
+            handleTargetStatusChange();
+            openModal("modalChangeStatus");
+        }
+       
+        function showMissing(items) {
+            const list = document.getElementById("missingList");
+            list.innerHTML = "";
+            items.forEach(i => {
+                const li = document.createElement("li");
+                li.textContent = i;
+                list.appendChild(li);
+            });
+            openModal("modalCannotMove");
+        }
+
+  async function transitionTo(newStatus, reason, surveyReport) {
+            if (!currentEmployee) {
+                showToast("Unable to identify the logged-in employee.", "error");
+                return;
+            }
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/transition`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        new_status: newStatus,
+                        changed_by: currentEmployee._id,
+                        note: reason,
+                        survey_report: surveyReport || null
+                    })
+                });
+                if (!res.ok) {
+                    if (surveyReport) delete app.survey_report;
+                    throw new Error("Failed to update status");
+                }
+
+                const data = await res.json();
+                app.status = data.status || newStatus;
+                if (data.survey_report) app.survey_report = data.survey_report;
+
+                showToast(`Status updated to "${LABELS[app.status] || app.status}"`);
+                renderAll();
+            } catch (err) {
+                console.error(err);
+                showToast("Could not update status. Please try again.", "error");
+            }
+        }
+        async function confirmReject() {
+            const reasonSelect = document.getElementById("rejectReason");
+            const reason = reasonSelect.value;
+            const hint = document.getElementById("rejectHint");
+
+            if (!reason) {
+                hint.classList.add("show");
+                return;
+            }
+            hint.classList.remove("show");
+
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/reject`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ reason, rejected_by: currentEmployee?._id })
+                });
+                if (!res.ok) throw new Error("Failed to reject application");
+
+                app.status = "rejected";
+                closeModal("modalReject");
+                reasonSelect.value = "";
+                renderAll();
+                showToast("Application rejected");
+            } catch (err) {
+                console.error(err);
+                showToast("Could not reject application.", "error");
+            }
+        }
+
+    
+        async function confirmHold() {
+            const reasonSelect = document.getElementById("holdReason");
+            const reason = reasonSelect.value;
+            const hint = document.getElementById("holdHint");
+
+            if (!reason) {
+                hint.classList.add("show");
+                return;
+            }
+            hint.classList.remove("show");
+
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/hold`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ reason, held_by: currentEmployee?._id })
+                });
+                if (!res.ok) throw new Error("Failed to put application on hold");
+
+                app.status = "on_hold";
+                closeModal("modalHold");
+                reasonSelect.value = "";
+                renderAll();
+                showToast("Application put on hold");
+            } catch (err) {
+                console.error(err);
+                showToast("Could not put application on hold.", "error");
+            }
+        }
+
+        function renderCertificateCard() {
+            const stateInput = document.getElementById("certStateInput");
+            const refInput = document.getElementById("certReferenceInput");
+            const btn = document.getElementById("generateCertBtn");
+
+            stateInput.value = LABELS[app.status] || app.status;
+            refInput.value = app.certificate?.reference || "";
+
+            if (app.status === "approved") {
+                btn.disabled = false;
+                btn.textContent = "Generate Certificate";
+            } else if (app.status === "certificate_issued") {
+                btn.disabled = true;
+                btn.textContent = "Certificate Already Issued";
+            } else {
+                btn.disabled = true;
+                btn.textContent = "Generate Certificate";
+            }
+        }
+
+        async function generateCertificate() {
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/certificate`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ issued_by: currentEmployee?._id })
+                });
+                if (!res.ok) throw new Error("Failed to generate certificate");
+
+                const data = await res.json();
+                app.certificate = data;
+                app.status = "certificate_issued";
+
+                renderAll();
+                showToast("Certificate generated successfully");
+            } catch (err) {
+                console.error(err);
+                showToast("Could not generate certificate.", "error");
+            }
+        }
+
+     
+        function openModal(id) { document.getElementById(id).classList.add("open"); }
+        function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+        document.querySelectorAll(".modal-overlay").forEach(ov => {
+            ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
+        });
+
+        // ───────────────────────────────────────────────────────────
+        // Toast
+        // ───────────────────────────────────────────────────────────
+        let toastTimer;
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.className = "toast " + (type === "error" ? "error" : "");
+            // force reflow so the transition replays on repeated toasts
+            void toast.offsetWidth;
+            toast.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+        }
+
+      
+        loadEmployee();
+        loadApplication();
+    </script>
+</body>
+
+</html>

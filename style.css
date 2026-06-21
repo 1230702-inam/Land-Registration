@@ -1,0 +1,60 @@
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+body{
+height:100vh;
+background:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=2000') center/cover;
+color:white;
+position:relative;
+}
+.overlay{
+position:absolute;
+inset:0;
+background:rgba(8,16,40,.55);
+}
+nav{
+position:relative;
+z-index:2;
+display:flex;
+justify-content:space-between;
+padding:25px 60px;
+}
+nav ul{display:flex;gap:30px;list-style:none}
+.hero{
+position:relative;
+z-index:2;
+height:85vh;
+display:flex;
+align-items:center;
+justify-content:space-around;
+}
+.left h1{
+font-size:72px;
+max-width:700px;
+margin:10px 0;
+}
+.left p{font-size:22px;margin-bottom:20px}
+.left button,.login-card button{
+background:#c89b3c;
+border:none;
+padding:14px 30px;
+border-radius:8px;
+color:white;
+cursor:pointer;
+}
+.login-card{
+width:420px;
+padding:40px;
+backdrop-filter:blur(12px);
+background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.2);
+border-radius:25px;
+}
+.login-card h2{font-size:38px;margin-bottom:10px}
+.login-card input{
+width:100%;
+padding:15px;
+margin:12px 0;
+border-radius:10px;
+border:1px solid rgba(255,255,255,.2);
+background:rgba(255,255,255,.08);
+color:white;
+}
