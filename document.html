@@ -590,6 +590,28 @@
         </div>
     </div>
 
+    <!-- Student 2: modal طلب وثائق ناقصة -->
+    <div class="modal-overlay" id="modalMissingDocs">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3>Request Missing Documents</h3>
+                    <p>Notify the applicant that additional documents are required.</p>
+                </div>
+                <button class="modal-close" onclick="closeModal('modalMissingDocs')">✕</button>
+            </div>
+            <div class="modal-body">
+                <label>Specify what is missing</label>
+                <textarea id="missingDocsNote" rows="3" placeholder="e.g. Ownership deed is missing, ID copy is expired..."></textarea>
+                <div class="required-hint" id="missingDocsHint">Please describe the missing documents.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalMissingDocs')">Cancel</button>
+                <button class="btn-danger" onclick="confirmMissingDocs()">Send Request</button>
+            </div>
+        </div>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <script>
@@ -630,12 +652,12 @@
         if (!res.ok) throw new Error("Failed to load employee");
         currentEmployee = await res.json();
 
-        // اسم الموظف الكامل
-        document.getElementById("userName").textContent =
-            `${currentEmployee.first_name} ${currentEmployee.last_name}`;
+        // الموظف مخزون بحقل name واحد
+        const empName = currentEmployee.name || "Employee";
+        document.getElementById("userName").textContent = empName;
 
-        const initials =
-            (currentEmployee.first_name?.[0] || "") + (currentEmployee.last_name?.[0] || "");
+        const empParts = empName.trim().split(" ");
+        const initials = (empParts[0]?.[0] || "") + (empParts[1]?.[0] || empParts[0]?.[1] || "");
         document.getElementById("userAvatar").textContent = initials.toUpperCase();
 
         return true;
@@ -940,27 +962,6 @@
                 showToast("Could not save the note. Please try again.", "error");
             }
         }
-function handleTargetStatusChange() {
-    const target = document.getElementById("changeStatusTarget").value;
-
-    console.log("Selected target:", target);
-
-    const uploadSection =
-        document.getElementById("surveyUploadSection");
-
-    const surveyDoc =
-        currentApp.documents?.find(
-            d => d.doc_type === "Survey Report"
-        );
-
-    console.log("Survey doc:", surveyDoc);
-
-    if (target === "surveyed" && !surveyDoc) {
-        uploadSection.style.display = "block";
-    } else {
-        uploadSection.style.display = "none";
-    }
-}
 async function confirmChangeStatus() {
             const targetStatus = document.getElementById("changeStatusTarget").value;
             const reason = document.getElementById("changeStatusReason").value.trim();
@@ -1079,6 +1080,16 @@ const TRANSITION_REQUIREMENTS = {
                 moveBtn.onclick = openChangeStatusModal;
                 row.appendChild(moveBtn);
             }
+
+            // Student 2: زر طلب وثائق ناقصة
+            const missingBtn = document.createElement("button");
+            missingBtn.className = "btn-hold";
+            missingBtn.textContent = "Request Missing Documents";
+            missingBtn.style.background = "rgba(239,68,68,0.12)";
+            missingBtn.style.color = "#fca5a5";
+            missingBtn.style.borderColor = "rgba(239,68,68,0.25)";
+            missingBtn.onclick = () => openModal("modalMissingDocs");
+            row.appendChild(missingBtn);
 
             const holdBtn = document.createElement("button");
             holdBtn.className = "btn-hold";
@@ -1223,6 +1234,43 @@ const TRANSITION_REQUIREMENTS = {
             } catch (err) {
                 console.error(err);
                 showToast("Could not put application on hold.", "error");
+            }
+        }
+
+        // Student 2: تأكيد طلب وثائق ناقصة
+        async function confirmMissingDocs() {
+            const note = document.getElementById("missingDocsNote").value.trim();
+            const hint = document.getElementById("missingDocsHint");
+            if (!note) {
+                hint.classList.add("show");
+                return;
+            }
+            hint.classList.remove("show");
+
+            // نجيب الـ applicationId من الـ URL هون لأنه ما بنقدر نوصله من scope ثاني
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/transition`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        new_status: "missing_documents",
+                        changed_by: currentEmployee?._id || "registrar",
+                        note: note
+                    })
+                });
+
+                if (!res.ok) throw new Error("Failed to request missing documents");
+
+                app.status = "missing_documents";
+                closeModal("modalMissingDocs");
+                document.getElementById("missingDocsNote").value = "";
+                renderAll();
+                showToast("Applicant notified of missing documents");
+            } catch (err) {
+                console.error(err);
+                showToast("Could not update status.", "error");
             }
         }
 

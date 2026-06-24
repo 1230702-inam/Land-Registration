@@ -875,9 +875,55 @@
           <div class="kpi-card"><strong id="kpiSurvey">0</strong><span>Survey Required</span></div>
           <div class="kpi-card"><strong id="kpiLegalReview">0</strong><span>Legal Review</span></div>
           <div class="kpi-card"><strong id="kpiObjection">0</strong><span>Under Objection</span></div>
+          <!-- Student 2: missing documents KPI -->
+          <div class="kpi-card" style="border-color: rgba(239,68,68,0.35);"><strong id="kpiMissingDocs">0</strong><span>Missing Documents</span></div>
         </div>
 
 
+
+        <!-- Student 2: application table filters -->
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:center;">
+          <input id="s2FilterSearch" type="text" placeholder="Search owner or parcel..."
+            oninput="s2ApplyFilters()"
+            style="padding:9px 14px; border-radius:10px; background:rgba(255,255,255,0.06);
+                   border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:13px; min-width:200px; outline:none;" />
+
+          <select id="s2FilterStatus" onchange="s2ApplyFilters()"
+            style="padding:9px 14px; border-radius:10px; background:rgba(255,255,255,0.06);
+                   border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:13px; outline:none;">
+            <option value="">All Statuses</option>
+            <option value="submitted">Submitted</option>
+            <option value="pre_checked">Pre-checked</option>
+            <option value="survey_required">Survey Required</option>
+            <option value="surveyed">Surveyed</option>
+            <option value="legal_review">Legal Review</option>
+            <option value="approved">Approved</option>
+            <option value="certificate_issued">Certificate Issued</option>
+            <option value="closed">Closed</option>
+            <option value="rejected">Rejected</option>
+            <option value="on_hold">On Hold</option>
+            <option value="missing_documents">Missing Documents</option>
+            <option value="under_objection">Under Objection</option>
+          </select>
+
+          <select id="s2FilterType" onchange="s2ApplyFilters()"
+            style="padding:9px 14px; border-radius:10px; background:rgba(255,255,255,0.06);
+                   border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:13px; outline:none;">
+            <option value="">All Types</option>
+            <option value="first_registration">First Registration</option>
+            <option value="ownership_transfer">Ownership Transfer</option>
+            <option value="parcel_subdivision">Parcel Subdivision</option>
+            <option value="parcel_merge">Parcel Merge</option>
+            <option value="boundary_correction">Boundary Correction</option>
+            <option value="certificate_request">Certificate Request</option>
+          </select>
+
+          <button onclick="s2ClearFilters()"
+            style="padding:9px 14px; border-radius:10px; background:rgba(255,255,255,0.07);
+                   border:1px solid rgba(255,255,255,0.1); color:#a0a8bc; font-size:13px; cursor:pointer;">
+            Clear
+          </button>
+        </div>
 
         <table class="applications-table">
           <thead>
@@ -890,9 +936,7 @@
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody>
           <tbody id="applicationsBody"></tbody>
-          </tbody>
         </table>
         <div class="section-header" style="padding: 16px 20px;">
           <h2 class="section-title"></h2>
@@ -999,13 +1043,15 @@
 
             const user = await response.json();
             console.log(user);
-            const fullName = `${user.first_name} ${user.last_name}`;
+            // الموظف مخزون بحقل name واحد مش first_name/last_name
+            const fullName = user.name || "Employee";
 
             document.getElementById("userName").innerText = fullName;
 
-            const initials =
-              user.first_name.charAt(0).toUpperCase() +
-              user.last_name.charAt(0).toUpperCase();
+            // نأخذ أول حرفين من الاسم كـ initials
+            const parts = fullName.trim().split(" ");
+            const initials = (parts[0]?.[0] || "") + (parts[1]?.[0] || parts[0]?.[1] || "");
+
 
             document.getElementById("userAvatar").innerText = initials;
 
@@ -1024,6 +1070,10 @@
         }
 
         loadEmployee();
+
+        // Student 2: نخزن كل الطلبات هون عشان نفلترها بدون ما نرجع للسيرفر
+        let s2AllApplications = [];
+
         async function loadApplications() {
 
           try {
@@ -1032,34 +1082,16 @@
             const data = await response.json();
             const applications = data.results || [];   // ← FIX
 
-            const tbody = document.getElementById("applicationsBody");
-            tbody.innerHTML = "";
-
-            applications.forEach(app => {
-              tbody.innerHTML += `
-            <tr>
-                <td>${app.id}</td>
-                <td>${app.owner}</td>
-                <td>${app.parcel_no}</td>
-                <td>${app.type}</td>
-                <td><span class="status-badge ${app.state}">${app.state.replace(/_/g, ' ')}</span></td>
-                <td>
-                    <div class="table-actions">
-                        <button onclick="viewApplication('${app.id}')">
-                            👁 View
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `;
-            });
+            s2AllApplications = applications; // Student 2: نحفظها عشان الفلاتر
+            s2RenderTable(applications);
 
             const counts = {
               total: applications.length,
               pre_checked: 0,
               survey_required: 0,
               legal_review: 0,
-              under_objection: 0
+              under_objection: 0,
+              missing_documents: 0   // Student 2
             };
 
             applications.forEach(app => {
@@ -1073,10 +1105,62 @@
             document.getElementById("kpiSurvey").textContent = counts.survey_required;
             document.getElementById("kpiLegalReview").textContent = counts.legal_review;
             document.getElementById("kpiObjection").textContent = counts.under_objection;
+            document.getElementById("kpiMissingDocs").textContent = counts.missing_documents; // Student 2
 
           } catch (error) {
             console.error("Failed to load applications:", error);
           }
+        }
+
+        // Student 2: رسم الجدول
+        function s2RenderTable(list) {
+          const tbody = document.getElementById("applicationsBody");
+          tbody.innerHTML = "";
+          if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">No applications match the selected filters.</td></tr>`;
+            return;
+          }
+          list.forEach(app => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${app.id}</td>
+                <td>${app.owner}</td>
+                <td>${app.parcel_no}</td>
+                <td>${app.type ? app.type.replace(/_/g, ' ') : '-'}</td>
+                <td><span class="status-badge ${app.state}">${app.state.replace(/_/g, ' ')}</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button onclick="viewApplication('${app.id}')">👁 View</button>
+                  </div>
+                </td>
+              </tr>`;
+          });
+        }
+
+        // Student 2: تطبيق الفلاتر
+        function s2ApplyFilters() {
+          const search = document.getElementById("s2FilterSearch").value.trim().toLowerCase();
+          const status = document.getElementById("s2FilterStatus").value;
+          const type = document.getElementById("s2FilterType").value;
+
+          const filtered = s2AllApplications.filter(app => {
+            const matchSearch = !search ||
+              (app.owner && app.owner.toLowerCase().includes(search)) ||
+              (app.parcel_no && app.parcel_no.toLowerCase().includes(search));
+            const matchStatus = !status || app.state === status;
+            const matchType = !type || app.type === type;
+            return matchSearch && matchStatus && matchType;
+          });
+
+          s2RenderTable(filtered);
+        }
+
+        // Student 2: مسح الفلاتر
+        function s2ClearFilters() {
+          document.getElementById("s2FilterSearch").value = "";
+          document.getElementById("s2FilterStatus").value = "";
+          document.getElementById("s2FilterType").value = "";
+          s2RenderTable(s2AllApplications);
         }
 
         async function searchComments() {

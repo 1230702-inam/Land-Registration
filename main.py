@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, UploadFile, File, Query
+from s2_router import router as applicant_router  # Student 2 - الـ router المجمّع
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -16,6 +17,8 @@ os.makedirs("uploads", exist_ok=True)
 
 app = FastAPI()
 
+app.include_router(applicant_router)
+
 app.mount(
     "/uploads",
     StaticFiles(directory="uploads"),
@@ -25,18 +28,20 @@ app.mount(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # ---------------- DATABASE ----------------
-# نفس الـ collections يلي كانت موجودة عندك، ما تغيرت
 client = MongoClient("mongodb://localhost:27017")
 db = client["land_registration"]
 citizens = db["citizens"]
 applications = db["applications"]
 employee = db["employee"]
+applicants = db["applicants"]
+application_documents = db["application_documents"]
+objections = db["objections"]
 
 
 # ---------------- MODELS ----------------
@@ -713,3 +718,4 @@ async def generate_certificate(application_id: str, request: CertificateRequest)
     log_event(oid, "certificate_issued", request.issued_by, {"reference": reference})
 
     return cert_data
+
