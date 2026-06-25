@@ -447,8 +447,34 @@
                                 "approved". Approval requires a completed legal review.</p>
                             <button class="btn-primary" style="margin-top:14px;" id="generateCertBtn" disabled onclick="generateCertificate()">Generate Certificate</button>
                         </div>
-                    </div>
 
+                        <!-- ── Student 2: Add Comment ── -->
+                        <div class="new-app-card" style="margin-top:18px;">
+                            <div class="section-header">
+                                <h2 class="section-title">Add Comment</h2>
+                            </div>
+                            <div class="field-group">
+                                <label>Author Name</label>
+                                <input type="text" id="commentAuthorName" placeholder="Your name">
+                            </div>
+                            <div class="field-group" style="margin-top:10px;">
+                                <label>Comment</label>
+                                <textarea id="commentText" rows="3" placeholder="Write a comment..." style="width:100%;padding:10px;border-radius:8px;background:#1a2038;border:1px solid rgba(255,255,255,0.1);color:#fff;resize:vertical;"></textarea>
+                            </div>
+                            <button class="btn-primary" style="margin-top:12px;" onclick="submitComment()">Save Comment</button>
+                            <div id="commentsList" style="margin-top:14px;"></div>
+                        </div>
+
+<!-- ── Student 2: Timeline ── -->
+                        <div class="new-app-card" style="margin-top:18px;">
+                            <div class="section-header">
+                                <h2 class="section-title">Application Timeline</h2>
+                            </div>
+                            <button class="btn-primary" style="margin-top:4px;" onclick="loadTimeline()">View Timeline</button>
+                            <div id="timelineList" style="margin-top:14px;"></div>
+                        </div>
+
+                    </div>
                 </div>
 
                 <div class="card">
@@ -1339,6 +1365,47 @@ const TRANSITION_REQUIREMENTS = {
         }
 
       
+        // ── Student 2: Add Comment ──
+        async function submitComment() {
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+            const text = document.getElementById("commentText").value.trim();
+            const authorName = document.getElementById("commentAuthorName").value.trim();
+            if (!text || !authorName) { showToast("Please fill in all fields", "error"); return; }
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/comments`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text, author_id: "employee", author_name: authorName })
+                });
+                if (!res.ok) throw new Error();
+                showToast("Comment added successfully");
+                document.getElementById("commentText").value = "";
+                document.getElementById("commentAuthorName").value = "";
+                loadTimeline();
+            } catch { showToast("Failed to add comment", "error"); }
+        }
+
+// ── Student 2: View Timeline ──
+        async function loadTimeline() {
+            const applicationId = new URLSearchParams(window.location.search).get("id");
+            try {
+                const res = await fetch(`${API_BASE}/applications/${applicationId}/timeline`);
+                const data = await res.json();
+                const container = document.getElementById("timelineList");
+                if (!data.timeline || data.timeline.length === 0) {
+                    container.innerHTML = "<p style='color:#a0a8bc;'>No events yet.</p>";
+                    return;
+                }
+                container.innerHTML = data.timeline.map(e => `
+                    <div style="border-left:2px solid #d4a84f;padding:8px 14px;margin-bottom:10px;">
+                        <div style="font-weight:600;color:#d4a84f;">${e.type || e.status || ""}</div>
+                        <div style="font-size:13px;color:#fff;">${e.text || e.note || ""}</div>
+                        <div style="font-size:11px;color:#a0a8bc;">${e.by || ""} — ${e.at || ""}</div>
+                    </div>
+                `).join("");
+            } catch { showToast("Failed to load timeline", "error"); }
+        }
+
         loadEmployee();
         loadApplication();
     </script>

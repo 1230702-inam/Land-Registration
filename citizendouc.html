@@ -377,6 +377,23 @@
       <div class="detail-section-title">Status History</div>
       <div id="detailHistoryBlock"></div>
 
+      <!-- Student 2: Submit Objection -->
+      <div class="detail-section-title" style="margin-top:22px;">Submit Objection</div>
+      <div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:16px;padding:18px;margin-top:8px;">
+        <p style="font-size:12px;color:#a0a8bc;margin-bottom:14px;">If you have a valid reason to object to the outcome of this application, submit your objection below.</p>
+        <label style="display:block;font-size:11px;color:#a0a8bc;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Your Name or ID</label>
+        <input id="objSubmittedBy" type="text" placeholder="Your name or national ID"
+          style="width:100%;padding:11px 14px;border-radius:10px;background:#242d45;border:1px solid rgba(255,255,255,0.08);color:#fff;font-size:13px;outline:none;margin-bottom:12px;">
+        <label style="display:block;font-size:11px;color:#a0a8bc;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Reason for Objection</label>
+        <textarea id="objReason" rows="3" placeholder="Explain your objection..."
+          style="width:100%;padding:11px 14px;border-radius:10px;background:#242d45;border:1px solid rgba(255,255,255,0.08);color:#fff;font-size:13px;outline:none;resize:vertical;font-family:inherit;"></textarea>
+        <button onclick="submitObjectionCitizen()"
+          style="margin-top:12px;background:#ef4444;color:#fff;border:none;border-radius:12px;padding:11px 22px;font-size:13px;font-weight:700;cursor:pointer;">
+          Submit Objection
+        </button>
+        <div id="objMsg" style="margin-top:10px;font-size:13px;display:none;"></div>
+      </div>
+
       <div class="modal-footer">
         <button class="btn-secondary" onclick="closeModal('modalAppDetails')">Close</button>
       </div>
@@ -404,6 +421,7 @@
     let currentPage = 1;
     const pageSize = 6;
     let detailMapInstance = null;
+    let currentViewedAppId = null;
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
@@ -579,6 +597,12 @@ document.getElementById("totalPill").textContent = `${myApplications.length} App
     function viewApplicationDetails(id) {
       const app = findApplication(id);
       if (!app) return;
+      currentViewedAppId = id;
+      // reset objection form
+      document.getElementById("objSubmittedBy").value = "";
+      document.getElementById("objReason").value = "";
+      const objMsg = document.getElementById("objMsg");
+      objMsg.style.display = "none";
 
       document.getElementById("detailAppId").textContent = `Application #${app._id || app.application_id}`;
 
@@ -728,6 +752,38 @@ document.getElementById("totalPill").textContent = `${myApplications.length} App
     });
     document.getElementById("prevBtn")?.addEventListener("click", () => { if (currentPage > 1) { currentPage--; render(); } });
     document.getElementById("nextBtn")?.addEventListener("click", () => { currentPage++; render(); });
+
+    // Student 2: Submit Objection from citizen portal
+    async function submitObjectionCitizen() {
+      const submittedBy = document.getElementById("objSubmittedBy").value.trim();
+      const reason = document.getElementById("objReason").value.trim();
+      const msgEl = document.getElementById("objMsg");
+
+      if (!submittedBy || !reason) {
+        msgEl.style.display = "block";
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = "Please fill in all fields.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/applications/${currentViewedAppId}/objections`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason, submitted_by: submittedBy })
+        });
+        if (!res.ok) throw new Error();
+        msgEl.style.display = "block";
+        msgEl.style.color = "#10b981";
+        msgEl.textContent = "Objection submitted successfully.";
+        document.getElementById("objSubmittedBy").value = "";
+        document.getElementById("objReason").value = "";
+      } catch {
+        msgEl.style.display = "block";
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = "Failed to submit objection. Please try again.";
+      }
+    }
 
     loadApplications();
   </script>
