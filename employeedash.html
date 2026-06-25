@@ -1013,7 +1013,28 @@
               <div class="certificate-result" id="certificateResult" style="display:none;"></div>
             </div>
 
-
+            <!-- Student 2: Verify Applicant -->
+            <div class="new-app-card" style="margin-top:18px;">
+              <div class="section-header">
+                <h2 class="section-title">Verify Applicant</h2>
+              </div>
+              <div class="field-group" style="margin-bottom:10px;">
+                <label>Applicant ID</label>
+                <input type="text" id="verifyApplicantId" placeholder="Enter applicant ID">
+              </div>
+              <button class="btn-primary" style="margin-bottom:12px;" onclick="lookupApplicant()">Look Up</button>
+              <div id="applicantLookupResult" style="display:none;margin-bottom:14px;padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:13px;"></div>
+              <div id="verifyControls" style="display:none;">
+                <label style="display:block;font-size:11px;color:#a0a8bc;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Set Verification State</label>
+                <select id="verifyStateSelect" style="width:100%;padding:11px 14px;border-radius:10px;background:#242d45;border:1px solid rgba(255,255,255,0.08);color:#fff;font-size:13px;outline:none;margin-bottom:10px;">
+                  <option value="verified">Verified</option>
+                  <option value="unverified">Unverified</option>
+                  <option value="suspended">Suspended</option>
+                </select>
+                <button class="btn-primary" onclick="verifyApplicant()">Update Verification</button>
+                <div id="verifyMsg" style="margin-top:8px;font-size:13px;display:none;"></div>
+              </div>
+            </div>
 
           </div>
         </div>
@@ -1355,6 +1376,54 @@
         }
         window.onload = loadApplications;
 
+        // Student 2: Look up applicant profile
+        async function lookupApplicant() {
+          const id = document.getElementById("verifyApplicantId").value.trim();
+          const resultBox = document.getElementById("applicantLookupResult");
+          const controls = document.getElementById("verifyControls");
+          if (!id) { resultBox.style.display = "block"; resultBox.innerHTML = '<span style="color:#ef4444;">Please enter an applicant ID.</span>'; controls.style.display = "none"; return; }
+          try {
+            const res = await fetch(`${API_BASE}/applicants/${id}`);
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            resultBox.style.display = "block";
+            resultBox.innerHTML = `
+              <div style="margin-bottom:6px;"><span style="color:#a0a8bc;">Name:</span> <strong>${data.full_name || "—"}</strong></div>
+              <div style="margin-bottom:6px;"><span style="color:#a0a8bc;">National ID:</span> <strong>${data.national_id || "—"}</strong></div>
+              <div style="margin-bottom:6px;"><span style="color:#a0a8bc;">Email:</span> <strong>${data.email || "—"}</strong></div>
+              <div><span style="color:#a0a8bc;">Verification State:</span> <strong style="color:#d4a84f;">${data.verification_state || "—"}</strong></div>
+            `;
+            controls.style.display = "block";
+            document.getElementById("verifyMsg").style.display = "none";
+          } catch {
+            resultBox.style.display = "block";
+            resultBox.innerHTML = '<span style="color:#ef4444;">Applicant not found.</span>';
+            controls.style.display = "none";
+          }
+        }
+
+        // Student 2: Update applicant verification state
+        async function verifyApplicant() {
+          const id = document.getElementById("verifyApplicantId").value.trim();
+          const state = document.getElementById("verifyStateSelect").value;
+          const msgEl = document.getElementById("verifyMsg");
+          try {
+            const res = await fetch(`${API_BASE}/applicants/${id}/verify`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ verification_state: state })
+            });
+            if (!res.ok) throw new Error();
+            msgEl.style.display = "block";
+            msgEl.style.color = "#10b981";
+            msgEl.textContent = `Verification state updated to "${state}".`;
+            lookupApplicant();
+          } catch {
+            msgEl.style.display = "block";
+            msgEl.style.color = "#ef4444";
+            msgEl.textContent = "Failed to update verification state.";
+          }
+        }
 
       </script>
 </body>
